@@ -206,6 +206,7 @@ after the speed-up had begun. Period cuts are post hoc.
 | + mover's clock | -0.27 | -0.35 |
 | + other side's clock | -0.20 | -0.37 |
 | + other side's last think | -0.19 +/- 0.17 | -0.37 +/- 0.18 |
+| + just given a chance (section 6) | -0.14 +/- 0.15 | -0.33 +/- 0.16 |
 
 - **Opponents: about 0.07-0.08 of 0.35, through his clock, not theirs.** They
   lose less when he has more time left, and he had more.
@@ -213,3 +214,6 @@ after the speed-up had begun. Period cuts are post hoc.
 - Against a causal reading: opponents were at 3.66 in the fast spell (Nov 5-24,
   180 games) and 3.37 after he slowed again (170 games). Low clocks also mark
   hard games. Treat 0.07 as a ceiling-ish estimate.
+- With everything in, the opponents' leftover is within noise of zero; his own
+  is not. The controls overlap and are partly caused by his own play, so this
+  is bookkeeping, not proof.
