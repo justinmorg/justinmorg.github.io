@@ -6074,6 +6074,11 @@ the settled corpus). Exploratory except where the note says otherwise.
   Sep 2026 at a fixed rating (panel, 0.00 +/- 0.04).
 - **Clock flag (post hoc):** 3+2 clock at move 25 is 92s since Nov 7 against
   78s in the plateau; opponents flat at 93s.
+- **Clock and errors (panel):** little effect until about 30s left, then +0.6
+  to +1.2 points per move in 3+2; Justin's own rise looks steeper. A clock lead
+  barely moves error rates but goes with large score differences. Clock use
+  covers about 0.07 of the opponents' 0.35 fall and 0.1 of his 0.47 (note,
+  sections 9-10).
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
 - **Fixed test ahead:** own loss at the first 300 games after 2026-12-18

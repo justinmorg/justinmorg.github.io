@@ -155,6 +155,61 @@ Seconds left at move 25 (games that got there):
 
 - Recent 91.5 vs plateau 77.9, p < 0.001. His long-standing deficit is nearly
   gone. Post-hoc, with a window picked after the fact: a flag, not a finding.
-- It is not *how* loss fell: holding clock level fixed, the change in clock mix
-  explains 0.00 of the 0.44; he loses less at every clock level. So he played
-  faster without paying for it.
+- Unadjusted, the change in clock mix explains 0.00 of the 0.44 fall in own
+  loss. **Superseded by section 10:** with move number held fixed, own clock
+  covers about 0.11.
+
+## 9. Clock and error rate (`clockpanel.py`, `pace.py`)
+
+Moves 13+, eval within 3 pawns, regression with move-number, eval, rating and
+just-given-a-chance terms, 95% game-clustered intervals. Panel: 772,924 moves.
+Extra loss per move against 2+ minutes left, opponent's clock held fixed:
+
+| own clock | panel 3+2 | panel 5+0 | Justin, plateau 3+2 |
+|---|---|---|---|
+| 60-119s | +0.13 +/- 0.10 | +0.42 +/- 0.11 | +0.45 +/- 0.33 |
+| 30-59s | +0.19 +/- 0.17 | +0.85 +/- 0.19 | +0.86 +/- 0.54 |
+| 20-29s | +0.56 +/- 0.25 | +1.13 +/- 0.31 | +1.52 +/- 0.82 |
+| 10-19s | +1.15 +/- 0.25 | +1.10 +/- 0.33 | +2.19 +/- 0.78 |
+| < 10s | +1.22 +/- 0.30 | +1.89 +/- 0.43 | +3.29 +/- 1.06 |
+
+- Increment: 5+0 carries an extra +0.76 / +0.01 / +0.63 / +0.74 / +0.36 over
+  3+2 at < 10 / 10-19 / 20-29 / 30-59 / 60-119s, beyond the +0.34 gap at
+  120s+. Useful when short of time; the 10-19s cell does not fit.
+- Lead over the opponent, own clock fixed: within about 0.4 at any lead. But
+  from a level eval at move 25 the 3+2 panel score runs 29% (60+ behind), 38,
+  43, 46, 52, 56, 65% (60+ ahead). Not causal: better players are also faster.
+- Pace as a trait (player-months, rating held): +10s left at move 25 goes with
+  +0.05 +/- 0.04 loss on moves 13+ in 3+2 and 0.00 +/- 0.03 in 5+0.
+
+His own pace, 3+2, local dates:
+
+| | games | clock at 25 | 10s+ thinks by 25 | loss | moves at <= 20s |
+|---|---|---|---|---|---|
+| plateau | 2,924 | 78 | 5.0 | 3.93 | 10.3% |
+| Sep 3 - Nov 4 | 513 | 74 | 5.2 | 3.80 | 10.9% |
+| Nov 5 - 15 | 74 | 93 | 4.3 | 3.65 | 2.7% |
+| Nov 16 - 24 | 130 | 100 | 3.8 | 3.65 | 4.0% |
+| Nov 25 - Dec 18 | 146 | 84 | 4.7 | 3.35 | 9.6% |
+
+The pace advice (cap thinks near 10s, 2:00 at move 20) was given on Nov 16,
+after the speed-up had begun. Period cuts are post hoc.
+
+## 10. Does clock use explain the fall on either side? (`oppclock.py`)
+
+3+2, all moves, recent minus plateau as controls are added:
+
+| controls | opponents' loss | own loss |
+|---|---|---|
+| move number | -0.35 +/- 0.17 | -0.47 +/- 0.18 |
+| + opponent rating | -0.27 | -0.46 |
+| + mover's clock | -0.27 | -0.35 |
+| + other side's clock | -0.20 | -0.37 |
+| + other side's last think | -0.19 +/- 0.17 | -0.37 +/- 0.18 |
+
+- **Opponents: about 0.07-0.08 of 0.35, through his clock, not theirs.** They
+  lose less when he has more time left, and he had more.
+- **Own: about 0.1 of 0.47.**
+- Against a causal reading: opponents were at 3.66 in the fast spell (Nov 5-24,
+  180 games) and 3.37 after he slowed again (170 games). Low clocks also mark
+  hard games. Treat 0.07 as a ceiling-ish estimate.
