@@ -288,7 +288,7 @@ Read:
    reliably. Opening mix is unchanged.
 
 **What has not changed:** at +1 to +3, judgement errors are 6.80 -> 6.78 per
-100 moves (opponents 6.20 -> 4.80). More than double his rate anywhere else.
+100 moves (opponents 6.20 -> 4.80). More than double his rate in any other eval band.
 That is the clearest next target.
 
 Timing: the improvement predates the chess-study site, the review habit and
