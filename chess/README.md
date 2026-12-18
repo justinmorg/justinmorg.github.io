@@ -125,6 +125,7 @@ chess/
     ├── vsopp.py                              opponents' bucket rates as a same-rating benchmark
     ├── mgcolour.py                           MG error rate by colour / family vs opponents (exploratory)
     ├── englundpanel.py                       Englund edge by 1.d4 player's rating, panel (exploratory)
+    ├── wploss/                               winning chances lost per move: tiers, date ranges, position demand
     ├── panelrep.py                           panel players using his openings, within-player alternatives
     ├── payoff_stakes.py                      per-bucket errors/game and realized cost per error
     ├── payoff_model.py                       stakes x standing x panel improvability (exploratory)
@@ -1254,6 +1255,8 @@ This computed nothing on the treatment block, which is not in the
 repository; the no-interim-look rule is untouched.
 
 ### The Jan/Feb 2026 rating peak was a random walk
+
+*(The high is now 1520, 2026-12-18; see "Winning chances lost per move".)*
 
 Aug 2026. On **2026-02-06 the rating hit 1508**, the all-time Lichess blitz high
 across all 5,686 games in the corpus (previous best 1457, 2025-07-15; the
@@ -5749,7 +5752,9 @@ weaknesses? Secondary: a wider-Elo reference (1150–1750) for the bucket rates.
 export no longer works anonymously from the sandbox**: `/api/games/user/<name>`
 returns 404 and `/game/export/<id>` redirects to `/signup`. This also breaks
 step 2 of the update procedure above — the next corpus batch will need Justin
-to download his own games, or a token. The open database works:
+to download his own games, or a token. (2026-12-18: the same URL works in
+Justin's signed-in Chrome, via Claude in Chrome; it saves a PGN to Downloads.)
+The open database works:
 `https://database.lichess.org/standard/lichess_db_standard_rated_YYYY-MM.pgn.zst`
 (2026-08 is 30.1 GB) streams at ~11 MB/s, so ~45 min per pass per month.
 `pip install zstandard --break-system-packages` (or `zstd` if present). Never
@@ -5827,7 +5832,7 @@ analysis should be about the groups.
 - The gap-by-difficulty interaction. Held out at p = 0.47. Third instance of
   monotone-ordering-plus-mechanism-plus-no-replication.
 - The June 2025 hanging-material dip, and the Q1→Q3 drop.
-- **The Jan/Feb 2026 rating peak.** 1508 on 2026-02-06 is the all-time high and
+- **The Jan/Feb 2026 rating peak.** 1508 on 2026-02-06 was then the all-time high and
   came off a visible win run, but the selection-aware test is null on every
   quality metric (primary p = 0.55), the streak itself is p = 0.08–0.17, and
   W1 beat its Elo expectation by exactly 1.0 SE. Resolution ~3cp per move on
@@ -6049,6 +6054,26 @@ each deciding move).
   `reviewlog` in the hub's "Copy my results as JSON" export. Shows weekly
   counts (Monday weeks, last 6) and gut-call hit rate ("not sure" excluded).
   Delete is two-tap, no browser dialogs. The RVL-lichess card points to it.
+
+## Winning chances lost per move (2026-12-18)
+
+Full write-up: `chess/notes/2026-12-18-winning-chances-lost.md`. Scripts:
+`chess/scripts/wploss/`. Data: `data/postf/` (146 post-block games, **not** in
+the settled corpus). Exploratory except where the note says otherwise.
+
+- **Since Nov 7 (340 games) vs the plateau (Apr 2025 - Sep 2 2026):** own loss
+  3.49 vs 3.91 points of win chance per move (p < 0.0001), but opponents' fell
+  too (3.51 vs 3.85). Gap adjusted for opponent rating: -0.14, p = 0.045.
+  Probable improvement, size uncertain, cause unknown.
+- **Not explained by easier positions** on the measure tried (`demand.py`).
+- **Tiers (panel):** 4.5 in the 1100s-1200s, 4.2 in the 1400s, 4.0 in the
+  1600s, 3.6 in the 1800s; -0.13 per 100 points. Not convertible to a rating:
+  Justin and his opponents both read low for theirs.
+- **The raw gap to opponents is not a progress measure**; matchmaking pins it
+  near zero. Use the adjusted gap.
+- **Fixed test ahead:** own loss at the first 300 games after 2026-12-18
+  16:02:20 UTC, adjusted gap at the first 600. Rules in the note, section 5.
+  No interim looks.
 
 ## After the treatment block: plans, not tests (2026-10-26)
 
