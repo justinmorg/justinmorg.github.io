@@ -6069,6 +6069,11 @@ the settled corpus). Exploratory except where the note says otherwise.
 - **Tiers (panel):** 4.5 in the 1100s-1200s, 4.2 in the 1400s, 4.0 in the
   1600s, 3.6 in the 1800s; -0.13 per 100 points. Not convertible to a rating:
   Justin and his opponents both read low for theirs.
+- **Why opponents erred less too:** rating about 0.10 of 0.34, fewer chances to
+  miss about 0.07, rest unexplained. No rating deflation between Sep 2025 and
+  Sep 2026 at a fixed rating (panel, 0.00 +/- 0.04).
+- **Clock flag (post hoc):** 3+2 clock at move 25 is 92s since Nov 7 against
+  78s in the plateau; opponents flat at 93s.
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
 - **Fixed test ahead:** own loss at the first 300 games after 2026-12-18

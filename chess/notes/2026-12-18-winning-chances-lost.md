@@ -2,7 +2,8 @@
 
 2026-12-18. Asked for by Justin after a 1520 rating high. **Status:
 exploratory, except the one comparison marked below.** Scripts:
-`chess/scripts/wploss/` (`tiers.py`, `compare.py`, `demand.py`, `common.py`).
+`chess/scripts/wploss/` (`tiers.py`, `compare.py`, `demand.py`, `punish.py`, `matched.py`,
+`clock.py`, `common.py`).
 
 **Metric.** Drop in Lichess win probability on a move, clipped at 0, averaged
 over all own moves, from the stored depth-12 evals. "3.9" means 3.9 points of
@@ -102,3 +103,58 @@ the plateau above. Each test is run once; no looks in between.
 
 `compare.py` prints two-sided p; halve it when the difference is negative.
 Rating decides nothing.
+
+Sections 6-8 were added later the same day and change nothing in this test.
+
+## 6. Missed chances against other errors (`punish.py`, Justin's idea)
+
+A "chance" is a move right after the other side dropped 15+ points. Idea: if
+he errs less, opponents have fewer chances to miss, so their loss falls too.
+
+| | own plateau | own recent | opp plateau | opp recent |
+|---|---|---|---|---|
+| chances, % of moves | 6.09 | 5.23 | 6.26 | 5.22 |
+| loss on a chance | 10.65 | 9.66 | 10.51 | 9.72 |
+| loss on other moves | 3.47 | 3.15 | 3.41 | 3.17 |
+| punished (gave back < 5) | 59.1% | 59.5% | 59.7% | 61.0% |
+
+- Real, but about a fifth of the opponents' fall: -0.07 of -0.34. Same at 10-
+  and 20-point cut-offs.
+- Own gain is mostly on other moves (-0.30 of -0.42). Punish rate unchanged.
+- Missed chances are about 17% of own loss in the plateau.
+- Panel: chances fall from 7.3% of moves (1200s) to 4.4% (1900s); punish rate
+  rises from 54% to 62%. Justin's 59% compares with 55-56% at 1300-1499.
+- Only the immediate reply counts; a chance left on the board is not tracked.
+
+## 7. Opponent rating and deflation (`matched.py`)
+
+- **Matching on rating (50-point bins) and time control:** opponents' loss
+  3.51 vs 3.75 (p = 0.013), against 3.85 unmatched. Rating covers about 0.10
+  of the 0.34. Adding colour/opening family changes nothing (3.76). Own loss,
+  same matching: 3.49 vs 3.91 (p < 0.001).
+- **No rating deflation seen.** Unselected panel opponents at the same rating
+  and time control: 4.176 in Sep 2025, 4.176 in Sep 2026, difference 0.00
+  [-0.04, +0.04], so a shift over about 30 rating points in that year would
+  have shown. His own opponents at matched rating show no downward trend
+  through the plateau; the fall starts in November.
+- Left over after rating (0.10) and fewer chances (0.07, overlapping a
+  little): roughly 0.17-0.24, unexplained. Luck of the draw is live at this p.
+
+## 8. Clock (`clock.py`, 3+2 only, found while looking, not predicted)
+
+Seconds left at move 25 (games that got there):
+
+| | own | opponents |
+|---|---|---|
+| Apr - Jun 2025 | 83 | 94 |
+| Jul - Dec 2025 | 70 | 93 |
+| Jan - Sep 2 2026 | 74 | 91 |
+| Sep 3 - Nov 6 | 74 | 94 |
+| Nov 7 - 24 | 97 | 95 |
+| since Nov 25 | 86 | 92 |
+
+- Recent 91.5 vs plateau 77.9, p < 0.001. His long-standing deficit is nearly
+  gone. Post-hoc, with a window picked after the fact: a flag, not a finding.
+- It is not *how* loss fell: holding clock level fixed, the change in clock mix
+  explains 0.00 of the 0.44; he loses less at every clock level. So he played
+  faster without paying for it.
