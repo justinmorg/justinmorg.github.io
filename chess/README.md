@@ -6077,8 +6077,12 @@ the settled corpus). Exploratory except where the note says otherwise.
 - **Clock and errors (panel):** little effect until about 30s left, then +0.6
   to +1.2 points per move in 3+2; Justin's own rise looks steeper. A clock lead
   barely moves error rates but goes with large score differences. Clock use
-  covers about 0.07 of the opponents' 0.35 fall and 0.1 of his 0.47 (note,
-  sections 9-10).
+  covers about 0.1 of his own 0.47 fall and little or none of the opponents'
+  0.35: the panel habit test is null (note, sections 9-11).
+- **What changed in his play (note, section 12):** fewer plain judgement
+  errors, better quick moves, better handling of +3 positions. Not fewer
+  hangs. **Unchanged: judgement errors at +1 to +3, 6.8 per 100 moves**, the
+  clearest next target.
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
 - **Fixed test ahead:** own loss at the first 300 games after 2026-12-18

@@ -3,7 +3,8 @@
 2026-12-18. Asked for by Justin after a 1520 rating high. **Status:
 exploratory, except the one comparison marked below.** Scripts:
 `chess/scripts/wploss/` (`tiers.py`, `compare.py`, `demand.py`, `punish.py`, `matched.py`,
-`clock.py`, `common.py`).
+`clock.py`, `clockpanel.py`, `pace.py`, `oppclock.py`, `otherclock.py`,
+`behaviour.py`, `behaviour2.py`, `common.py`).
 
 **Metric.** Drop in Lichess win probability on a move, clipped at 0, averaged
 over all own moves, from the stored depth-12 evals. "3.9" means 3.9 points of
@@ -197,6 +198,8 @@ after the speed-up had begun. Period cuts are post hoc.
 
 ## 10. Does clock use explain the fall on either side? (`oppclock.py`)
 
+**The opponents' half of this is withdrawn; see section 11.**
+
 3+2, all moves, recent minus plateau as controls are added:
 
 | controls | opponents' loss | own loss |
@@ -217,3 +220,77 @@ after the speed-up had begun. Period cuts are post hoc.
 - With everything in, the opponents' leftover is within noise of zero; his own
   is not. The controls overlap and are partly caused by his own play, so this
   is bookkeeping, not proof.
+
+## 11. Do players err less when the other side has more time? (`otherclock.py`)
+
+Asked by Justin, who doubted section 10. Panel, 39,252 games, his not included.
+
+- **The correlation is there.** 3+2, own clock held, extra loss against the
+  other side having 2+ minutes: +0.91 / +0.58 / +0.48 / +0.36 / +0.29 at < 10 /
+  10-19 / 20-29 / 30-59 / 60-119s. 5+0 is similar.
+- **More than half is messy games.** Adding recent mistakes by both sides and
+  pieces traded: +0.36 / +0.25 / +0.24 / +0.15 / +0.14.
+- **Habit test: nothing.** A panel player's usual clock at move 25, measured in
+  his *other* games, against the loss of the opponents he meets, per +10s:
+  3+2 +0.012 +/- 0.025 (28 players), 5+0 -0.026 +/- 0.025 (62 players),
+  player-clustered. Crediting Justin's +14s with the 0.08 in section 10 needs
+  about -0.05, which the 3+2 result excludes.
+- Movers do not speed up when the other side is under 10s.
+
+**So his clock explains little or none of the opponents' fall.** Rating plus
+fewer chances leave -0.19 +/- 0.15 of their 0.35 unexplained. His own fall
+with the same two controls and no clock term: -0.41 +/- 0.16.
+
+## 12. What is he doing differently? (`behaviour.py`, `behaviour2.py`)
+
+3+2. Plateau 2,897 games, recent 336 (191 to Nov 24, 145 after). 57 rows
+scanned, so * marks rows passing Benjamini-Hochberg at 5%. The two recent
+spells are shown apart: a real change should show in both.
+
+| | plateau | Nov 7-24 | Nov 25 on | opponents, plateau -> recent |
+|---|---|---|---|---|
+| loss, moves 1-12 * | 3.03 | 2.76 | 2.62 | 3.33 -> 3.24 |
+| loss, moves 13-25 | 5.08 | 4.97 | 4.48 | 4.78 -> 4.26 |
+| loss, moves 26+ * | 3.78 | 3.26 | 3.04 | 3.49 -> 3.11 |
+| big errors, judgement, per 100 moves * | 3.13 | 2.75 | 2.52 | 2.90 -> 2.71 |
+| big errors, left free material * | 0.33 | 0.19 | 0.14 | 0.34 -> 0.20 |
+| big errors, ignored a standing threat | 0.85 | 0.73 | 0.70 | 0.82 -> 0.67 |
+| big errors, move itself hung something | 0.67 | 0.59 | 0.48 | 0.66 -> 0.64 |
+| loss on moves of 0-2s * | 2.66 | 2.35 | 2.11 | 2.81 -> 2.55 |
+| share of moves of 0-2s | 41.2% | 42.8% | 39.7% | 43.2 -> 43.8% |
+| share of moves of 10s+ * | 16.6% | 13.6% | 16.2% | 14.0 -> 14.0% |
+| loss when +3 or better * | 4.53 | 3.54 | 3.34 | 4.01 -> 3.66 |
+| seconds a move when +3 or better | 5.6 | 4.9 | 5.3 | 4.8 -> 4.7 |
+| score after reaching +3 | 67.3% | 74.8% | 73.2% | |
+| queens off by move 25 * | 32.7% | 37.2% | 44.1% | |
+| games in sessions of 5+ * | 49.2% | 47.1% | 23.5% | |
+
+"Judgement" = a 15+ point drop that does not allow mate, hang material, leave
+material, or follow an opponent's big error. Mechanical, depth 12.
+
+Read:
+
+1. **Better ordinary decisions.** Judgement errors are the largest single
+   fall (about 0.5 per 100 moves) and the opponents' barely moved. It is in
+   the opening, after move 25, at level, and at +3 or better.
+2. **Quick moves are better, not rarer.** Same share of 0-2s moves, about 16%
+   less lost on them.
+3. **Winning positions are handled better:** less lost, a little faster,
+   better score (score p = 0.046, not *). This is the item closest to advice
+   given on Nov 16 and to the trades study of Nov 25-26.
+4. **More queen trades**, with either side taking first about equally. Having
+   queens off covers about 0.05 of his 0.44 and 0.04 of the opponents' 0.34.
+   Minor.
+5. **Sessions are shorter since Nov 25**, but loss did not rise with game
+   number in a session in the plateau (3.98 first game, 3.86 from the 7th),
+   so this is not a likely cause.
+6. **No clear change in hanging things.** Both hang rows fall, neither
+   reliably. Opening mix is unchanged.
+
+**What has not changed:** at +1 to +3, judgement errors are 6.80 -> 6.78 per
+100 moves (opponents 6.20 -> 4.80). More than double his rate anywhere else.
+That is the clearest next target.
+
+Timing: the improvement predates the chess-study site, the review habit and
+the pace advice, all of which start Nov 16-26, though it is larger after them.
+Nothing here separates practice effects from each other or from luck.
