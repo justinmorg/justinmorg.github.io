@@ -4,7 +4,8 @@
 exploratory, except the one comparison marked below.** Scripts:
 `chess/scripts/wploss/` (`tiers.py`, `compare.py`, `demand.py`, `punish.py`, `matched.py`,
 `clock.py`, `clockpanel.py`, `pace.py`, `oppclock.py`, `otherclock.py`,
-`behaviour.py`, `behaviour2.py`, `common.py`).
+`behaviour.py`, `behaviour2.py`, `changepoint.py`, `changepoint2.py`,
+`changepoint3.py`, `caro.py`, `common.py`).
 
 **Metric.** Drop in Lichess win probability on a move, clipped at 0, averaged
 over all own moves, from the stored depth-12 evals. "3.9" means 3.9 points of
@@ -294,3 +295,61 @@ That is the clearest next target.
 Timing: the improvement predates the chess-study site, the review habit and
 the pace advice, all of which start Nov 16-26, though it is larger after them.
 Nothing here separates practice effects from each other or from luck.
+
+## 13. When did his time use change? (2026-12-21, `changepoint*.py`)
+
+3+2, F block (Sep 3 - Nov 24, 676 games), one change point per measure. p from
+shuffling whole days with the search over dates included; 80% interval from a
+day bootstrap.
+
+| measure | first day after | 80% interval | before -> after | p |
+|---|---|---|---|---|
+| clock at move 25 | Nov 5 | Oct 29 - Nov 14 | 74 -> 98 | 0.0003 |
+| s/move, moves 2-12 | Nov 5 | Oct 29 - Nov 13 | 4.4 -> 3.6 | 0.0007 |
+| s/move, moves 13-25 | Nov 3 | Nov 3 - Nov 16 | 8.1 -> 7.0 | 0.0003 |
+| 10s+ thinks by move 25 | Oct 28 | Oct 28 - Nov 14 | 5.3 -> 4.2 | 0.0007 |
+
+Opponents' pace: no change (p = 0.52, 0.79). Dropping the 53-game rush of
+Nov 24 leaves clock at 25 on Nov 5 (p = 0.0005); opening pace moves to Oct 29.
+
+| 3+2 | games | s/move 2-12 | clock at 25 |
+|---|---|---|---|
+| Sep 3 - Oct 28 | 399 | 4.5 | 73 |
+| Oct 29 | 22 | 3.5 | 94 |
+| Oct 30 - Nov 4 | 62 | 4.3 | 71 |
+| Nov 5 - 15 | 71 | 3.7 | 93 |
+| Nov 16 - 18 | 27 | 3.5 | 115 |
+| Nov 19 - 23 | 42 | 3.7 | 90 |
+| Nov 24 | 53 | 3.5 | 102 |
+| Nov 25 - Dec 10 | 63 | 4.2 | 78 |
+| Dec 11 - 18 | 76 | 4.2 | 88 |
+
+- **Pace and accuracy do not line up.** Loss per move has no change point in the
+  block (p = 0.94). Over Sep 3 - Dec 18 it lands on Dec 4, 3.83 -> 3.34 (per-game
+  means), p = 0.03: weak, date uncertain.
+- **He has been this fast before.** May - Aug 2026: 89s at move 25, loss 4.01
+  [3.73, 4.27] (197 games); Jan - Apr: 69s, 3.92 [3.78, 4.06] (573).
+- **10+0 games:** none from Sep 29 to Nov 25; 30 from Nov 26 to Dec 13, 28 of
+  them by Dec 2. So they did not start the speed-up. They sit just before the
+  weak Dec 4 date, but the review habit and study pages began the same week.
+  About 12s a move on moves 13-25 there against 7-8 in 3+2. Not annotated, not
+  stored; export from Lichess with `perfType=rapid`.
+- Cause of the speed-up unknown. The Nov 16 pace advice came after it.
+- 3+2/5+0 games after 2026-12-18 16:02:20 UTC were not pulled or looked at, so
+  section 5 stands.
+
+## 14. Did the Caro cards help Caro games? (2026-12-21, `caro.py`)
+
+Cards live 2026-11-26. 3+2, own loss per move, plateau -> since:
+
+| | plateau | since Nov 26 | games since |
+|---|---|---|---|
+| Caro | 3.78 | 3.29 | 45 |
+| other Black | 4.29 | 3.67 | 26 |
+| White | 3.90 | 3.29 | 75 |
+
+Extra change in Caro games over the rest: +0.13 +/- 0.65 (p = 0.69); moves
+1-12 +0.51 +/- 0.69; moves 13-25 -0.34 +/- 1.17. **No sign of a Caro-specific
+gain, but 45 games would miss anything under about 0.9.** Useful half: the
+improvement is spread across openings, so Caro knowledge is not its main
+source. Next look: moves 13-25, after a few months of games.

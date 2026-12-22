@@ -6083,6 +6083,10 @@ the settled corpus). Exploratory except where the note says otherwise.
   errors, better quick moves, better handling of +3 positions. Not fewer
   hangs. **Unchanged: judgement errors at +1 to +3, 6.8 per 100 moves**, the
   clearest next target.
+- **Timing (note, sections 13-14):** he sped up around Nov 5 (80% interval
+  Oct 29 - Nov 14); accuracy moved later, weakly dated to Dec 4. Equally fast
+  in May - Aug 2026 with no gain, so speed is not the cause. No Caro-specific
+  gain since the Caro cards, on only 45 games.
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
 - **Fixed test ahead:** own loss at the first 300 games after 2026-12-18
