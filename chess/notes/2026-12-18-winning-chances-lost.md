@@ -341,3 +341,28 @@ Extra change in Caro games over the rest: +0.13 +/- 0.65 (p = 0.69); moves
 gain, but 45 games would miss anything under about 0.9.** Useful half: the
 improvement is spread across openings, so Caro knowledge is not its main
 source. Next look: moves 13-25, after a few months of games.
+
+## 15. Have recent opponents been worse? (2026-12-22, exploratory)
+
+Justin's impression of the last two weeks. Through 2026-12-22 17:20 UTC, all
+3+2, `compare.py 2026.12.08 2026.12.31`:
+
+| | plateau (3,885) | since Dec 8 (146) | p |
+|---|---|---|---|
+| opponents' rating | 1376 | 1472 | |
+| opponents' loss per move | 3.85 | 3.27 | 0.0002 |
+| own loss per move | 3.91 | 3.21 | < 0.0001 |
+| gap, adjusted for opponent rating | +0.09 | -0.15 | 0.024 |
+
+Score 80-5-61 (56.5%) against 49.3% expected from ratings.
+
+| | games | opp. rating | opp. loss | W-D-L |
+|---|---|---|---|---|
+| Dec 8 - 15 | 79 | 1450 | 3.12 | 37-3-39 |
+| Dec 16 - 18, 16:02 UTC | 38 | 1468 | 3.76 | 27-1-10 |
+| Dec 18, 18:44 UTC - Dec 22 | 29 | 1539 | 3.06 | 16-1-12 |
+
+**No: they have erred less than usual**, also after adjusting for rating (3.36
+vs 3.82). Only the middle spell was near the plateau level. Window chosen by
+Justin after playing the games, so the p-values are generous; the last row is
+29 games and noisy.

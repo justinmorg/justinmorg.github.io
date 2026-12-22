@@ -6058,8 +6058,8 @@ each deciding move).
 ## Winning chances lost per move (2026-12-18)
 
 Full write-up: `chess/notes/2026-12-18-winning-chances-lost.md`. Scripts:
-`chess/scripts/wploss/`. Data: `data/postf/` (146 post-block games, **not** in
-the settled corpus). Exploratory except where the note says otherwise.
+`chess/scripts/wploss/`. Data: `data/postf/` (175 post-block games to 2026-12-22, **not** in
+the settled corpus; figures below use the first 146 unless dated later). Exploratory except where the note says otherwise.
 
 - **Since Nov 7 (340 games) vs the plateau (Apr 2025 - Sep 2 2026):** own loss
   3.49 vs 3.91 points of win chance per move (p < 0.0001), but opponents' fell
@@ -6089,6 +6089,8 @@ the settled corpus). Exploratory except where the note says otherwise.
   gain since the Caro cards, on only 45 games.
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
+- **Opponents since Dec 8 (146 games to 2026-12-22): stronger, not weaker.**
+  Loss 3.27 vs 3.85 in the plateau, own loss 3.21 vs 3.91 (note, section 15).
 - **No test is pending.** The 300- and 600-game tests once listed here were
   never approved by Justin and were withdrawn 2026-12-22. New games can be
   looked at any time. Do not add a formal test without his explicit approval.
