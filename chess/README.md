@@ -6089,9 +6089,9 @@ the settled corpus). Exploratory except where the note says otherwise.
   gain since the Caro cards, on only 45 games.
 - **The raw gap to opponents is not a progress measure**; matchmaking pins it
   near zero. Use the adjusted gap.
-- **Fixed test ahead:** own loss at the first 300 games after 2026-12-18
-  16:02:20 UTC, adjusted gap at the first 600. Rules in the note, section 5.
-  No interim looks.
+- **No test is pending.** The 300- and 600-game tests once listed here were
+  never approved by Justin and were withdrawn 2026-12-22. New games can be
+  looked at any time. Do not add a formal test without his explicit approval.
 
 ## After the treatment block: plans, not tests (2026-10-26)
 

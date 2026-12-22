@@ -90,23 +90,12 @@ own opponents read lower than panel players of the same rating (1300s: 3.90 vs
 4.29). **So this cannot be converted into a rating.** Use it for within-player
 change.
 
-## 5. Test for the next games, fixed 2026-12-18 before any were played
+## 5. Removed: tests on future games
 
-New games = rated Lichess 3+2/5+0 after 2026-12-18 16:02:20 UTC. Baseline =
-the plateau above. Each test is run once; no looks in between.
-
-1. **First 300 games: own loss per move.** `compare.py`, one-sided (lower),
-   p < 0.05. Detects about 0.27 at 80% power; the change to replicate is 0.42.
-   Pass = the lower-error play is persisting.
-2. **First 600 games: adjusted gap.** One-sided, p < 0.05, slope fixed at
-   0.132. Detects about 0.14 at 80% power, the size seen here. At 300 games it
-   would miss an effect this size about 4 times in 10, hence the wait.
-   Pass = he has improved relative to opponents' strength.
-
-`compare.py` prints two-sided p; halve it when the difference is negative.
-Rating decides nothing.
-
-Sections 6-8 were added later the same day and change nothing in this test.
+This section set two tests on future games, at 300 and 600. Justin had not
+approved them, and he has said he wants no new formal tests. **Withdrawn
+2026-12-22.** Games after 2026-12-18 16:02:20 UTC carry no restriction and can
+be analysed at any time.
 
 ## 6. Missed chances against other errors (`punish.py`, Justin's idea)
 
@@ -335,8 +324,7 @@ Nov 24 leaves clock at 25 on Nov 5 (p = 0.0005); opening pace moves to Oct 29.
   About 12s a move on moves 13-25 there against 7-8 in 3+2. Not annotated, not
   stored; export from Lichess with `perfType=rapid`.
 - Cause of the speed-up unknown. The Nov 16 pace advice came after it.
-- 3+2/5+0 games after 2026-12-18 16:02:20 UTC were not pulled or looked at, so
-  section 5 stands.
+- Covers games up to 2026-12-18 16:02:20 UTC only.
 
 ## 14. Did the Caro cards help Caro games? (2026-12-21, `caro.py`)
 
