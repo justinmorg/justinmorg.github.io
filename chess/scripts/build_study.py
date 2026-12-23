@@ -62,7 +62,8 @@ GROUPS = [
     {"title": "Endgames",
      "blurb": "Your widest gap against same-rated opponents is in close endgames, most of all with a passed pawn on the board. Lessons first, then drills, then play-outs of your own positions against the computer.",
      "decks": [
-         ("eg_lessons", "E", "lesson", "Endgame lessons", "Nine short lessons in the order your games suggest. Checked move by move against a tablebase."),
+         ("eg_lessons", "E", "lesson", "Endgame lessons", "Nine short lessons with moving pieces and one silly picture per key move. Checked move by move against a tablebase."),
+         ("eg_recall", "EH", "drill", "Do you remember?", "The lesson ideas on new positions, with the picture as the hint. Cards come back after 1, 3, 7, 16 and 35 days."),
          ("eg_tm", "TM", "lesson", "What the endgame check found", "Six short cards from the 2026-11-25 tablebase and time check: where the gap is, where it isn't, and where your clock goes."),
          ("eg_om", "OM", "drill", "One move or many?", "Your endgame positions. Decide whether one move matters or lots will do, then play. Engine-judged."),
          ("eg_tb", "TB", "drill", "Win it or hold it", "Your own small endgames where only one to three moves kept the result. Checked against the tablebase."),
@@ -81,6 +82,10 @@ GROUPS = [
      ]},
 ]
 
+# Decks whose cards come back on a schedule (page: DAYS). Clean without the hint moves a card up
+# one step; anything else sends it back to tomorrow.
+SPACED = ("eg_recall",)
+
 # Suggested order shown at the top of the hub (2026-12-22). [deck id, cards that count as
 # "enough for now"]; the page marks a stage done when every deck reaches its number, so
 # nothing here asks for all 923 cards. Order: his own rule that review comes first, then the
@@ -95,7 +100,7 @@ PATH = [
      "decks": [["losses", 14], ["tr_lessons", 5], ["tr_keep", 36]]},
     {"title": "Endgames you should win",
      "why": "Your widest gap against same-rated opponents. Finish with a handful of play-outs.",
-     "decks": [["eg_tm", 6], ["eg_lessons", 9], ["eg_own", 24], ["eg_om", 30], ["eg_rook", 15], ["k1", 8]]},
+     "decks": [["eg_tm", 6], ["eg_lessons", 9], ["eg_recall", 14], ["eg_own", 24], ["eg_om", 30], ["eg_rook", 15], ["k1", 8]]},
     {"title": "What can they do to me?",
      "why": "Scanning practice in small doses. Good for ten-minute gaps, and fine to mix in with the stages above.",
      "decks": [["anatomy", 10], ["s4", 25], ["s5b", 15], ["s5", 20], ["s6", 10]]},
@@ -163,6 +168,8 @@ def main():
             d = json.load(open(p, encoding="utf-8"))
             decks.append({"id": did, "tag": tag, "kind": kind, "title": title, "blurb": blurb,
                           "keys": [c["k"] for c in d["cards"]]})
+            if did in SPACED:
+                decks[-1]["spaced"] = True
         groups.append({"title": g["title"], "blurb": g["blurb"], "decks": decks})
     size = {d["id"]: len(d["keys"]) for g in groups for d in g["decks"]}
     for st in PATH:

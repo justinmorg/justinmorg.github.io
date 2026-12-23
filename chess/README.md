@@ -6435,6 +6435,27 @@ progress carries over. No test.
   `LATER_BLOCKS`. Needs python-chess 1.x (`pip install "chess<2"`; 2.0 renamed
   `node.comment`). `eg_om` and `tr_keep` were re-written from the committed JSON.
 
+### Endgame lessons: moving pieces, memory hooks, spaced recall (2026-12-22)
+
+At Justin's request (animations; pop-culture mnemonics). No test.
+
+- **Animation.** `build(..., anim=True)` writes `seq` (start FEN plus every ply of
+  `play`) on a step; the page plays it, then settles on the step with its arrows.
+  Tap the board to skip, a move chip to jump, Replay to repeat; off under
+  prefers-reduced-motion. On for the DSL-built endgame decks. Answered moves
+  slide on every deck.
+- **Hooks.** `H` in `build_study_endgames.py`: 13 images, one per decision, never
+  decorative. `stick="e4:X"` puts an emoji on a square. Basis: irrelevant
+  interesting detail tends to hurt learning (Sundar & Adesope 2020); mnemonics are
+  rated low utility, practice testing and spacing high (Dunlosky et al. 2013). So
+  every hook points at a move and is then tested. Rules: titles and scenes only,
+  no quotes or lyrics, no invented words for real people, no plot spoilers.
+- **`eg_recall` (EH), 14 cards:** the same ideas on other positions, tablebase-checked;
+  the hook is the hint and returns in the answer. `SPACED` in `build_study.py`; page
+  `DAYS` = 1, 3, 7, 16, 35. Clean without the hint moves up a step, anything else
+  goes back to 1 day. Fields `box`, `due` in `study.v1`; `#/d/<deck>/due`.
+- Each lesson now ends with a question on a new position. Lesson keys unchanged.
+
 ## What this is for
 
 The corpus exists to study **converting winning positions into wins**, which is

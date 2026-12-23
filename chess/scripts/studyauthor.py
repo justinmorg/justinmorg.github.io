@@ -24,7 +24,7 @@ OUTCOME = {"draw": "Then it is only a draw.", "loss": "That loses.", "win": "Tha
 def fmt(text):
     text = re.sub(r"`([^`]+)`", lambda m: mv(m.group(1)), text.strip())
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-    return "".join(p if p.startswith("<") else "<p>%s</p>" % p for p in paras)
+    return "".join(p if re.match(r"<(ul|ol|div|p)\b", p) else "<p>%s</p>" % p for p in paras)
 
 
 def inline(text):
@@ -40,7 +40,7 @@ def parse_marks(s):
 
 
 class S(object):
-    def __init__(self, text, play="", fen=None, arrows="", marks="", tb=None, ev=None, flip=None, nolast=False):
+    def __init__(self, text, play="", fen=None, arrows="", marks="", tb=None, ev=None, flip=None, nolast=False, stick=""):
         self.__dict__.update(locals())
 
 
@@ -52,7 +52,7 @@ class Q(object):
     feedback for specific SANs. On more men: `also` lists further acceptable
     SANs (engine-checked), `bad` gives specific refutations."""
     def __init__(self, ask, method, note="", play="", fen=None, hint=None, bad=None, also=None,
-                 text="", arrows="", marks="", strict=False, accept_all=False, tol=70, flip=None):
+                 text="", arrows="", marks="", strict=False, accept_all=False, tol=70, flip=None, stick=""):
         self.__dict__.update(locals())
         if isinstance(self.method, str):
             self.method = [self.method]
@@ -61,7 +61,7 @@ class Q(object):
 class C(object):
     """Choice question on the current position."""
     def __init__(self, ask, options, answer, explain="", play="", fen=None, text="", arrows="", marks="",
-                 rarrows="", rmarks="", tb=None, flip=None):
+                 rarrows="", rmarks="", tb=None, flip=None, stick=""):
         self.__dict__.update(locals())
 
 
@@ -69,26 +69,45 @@ def men(board):
     return chess.popcount(board.occupied)
 
 
-def build(key, title, sub, flip, items, engine=None, links=None):
-    """-> card dict. `engine` is an enginecheck.Engine (needed only for >7-men checks)."""
+def parse_stick(s):
+    """'e4:X d4:Y' -> [[sq, emoji]], stuck on the board when a step settles."""
+    return [a.split(":") for a in s.split()] if s else []
+
+
+def hook(emoji, name, text):
+    """Memory hook box. Each one is tied to a cue on the board and the move it should trigger."""
+    return '<div class="hook"><span class="he">%s</span><div><b>%s</b> %s</div></div>' % (emoji, name, inline(text))
+
+
+def build(key, title, sub, flip, items, engine=None, links=None, anim=False):
+    """-> card dict. anim=True adds `seq` (start fen + every move of `play`), which the page
+    plays out as moving pieces before showing the step. `engine` is an enginecheck.Engine (needed only for >7-men checks)."""
     board, last, steps = None, None, []
     for it in items:
         if it.fen:
             board, last = chess.Board(it.fen), None
         assert board is not None or isinstance(it, S), "%s: no position yet" % key
+        seq = None
         if it.play:
+            seq = {"fen": board.fen(), "plies": []}
             for san in it.play.split():
                 try:
                     m = board.parse_san(san)
                 except Exception as e:
                     raise AssertionError("%s: illegal %s in %s (%s)" % (key, san, board.fen(), e))
+                name = board.san(m)
                 board.push(m)
                 last = m
+                seq["plies"].append([m.uci(), name, board.fen()])
         base = {}
         if board is not None:
             base = {"fen": board.fen()}
             if last is not None and not getattr(it, "nolast", False):
                 base["last"] = last.uci()
+            if anim and seq:
+                base["seq"] = seq
+            if it.stick:
+                base["stick"] = parse_stick(it.stick)
         if getattr(it, "flip", None) is not None:
             base["flip"] = it.flip
         if it.arrows:

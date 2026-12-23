@@ -172,6 +172,16 @@ def validate_step(st, k):
     assert st["type"] in ("show", "tap", "move", "choice", "playout", "verify", "game"), k
     if "fen" in st:
         chess.Board(st["fen"])                       # parses
+    if "seq" in st:                                  # animated run-up: legal, and ends on the step's own position
+        b = chess.Board(st["seq"]["fen"])
+        for uci, san, fen in st["seq"]["plies"]:
+            m = chess.Move.from_uci(uci)
+            assert m in b.legal_moves and b.san(m) == san, (k, uci)
+            b.push(m)
+            assert b.fen() == fen, (k, uci)
+        assert b.fen() == st["fen"], k
+    for sq, _e in st.get("stick", []):
+        chess.parse_square(sq)
     for a in st.get("arrows", []) + st.get("rarrows", []):
         assert len(a[0]) >= 4 and a[1] in "grbyk", (k, a)
     if st["type"] == "tap":

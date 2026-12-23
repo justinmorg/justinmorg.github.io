@@ -24,10 +24,51 @@ import chess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studylib, scanlib, tbprobe, enginecheck
 from studycards import *
-from studyauthor import S, Q, C, build, fmt, inline, number_line
+import studyauthor
+from studyauthor import S, Q, C, fmt, inline, number_line, hook
 from hanging import winprob
 
 SIZES = {"square": 16, "kpk_win": 14, "kpk_draw": 14, "own": 24, "k1": 40, "k2": 40}
+
+
+def build(*a, **kw):
+    kw.setdefault("anim", True)
+    return studyauthor.build(*a, **kw)
+
+
+# ================================================================== memory hooks
+# One silly image per decision, fixed for good: the lesson introduces it on the board, the
+# recall deck asks for the move cold and gives the image back as the hint. An image that does
+# not point at a move is decoration, and decoration tends to hurt learning, so there is none.
+# Titles and well-known scenes only: no quotes, no lyrics, no plot points.
+H = {
+    "security": hook("🕶", "Security goes in first.",
+        "The passed pawn is Olivia Rodrigo. The king is her security. She does not walk into the arena ahead of security. King first, star second."),
+    "spidey": hook("👉👈", "The pointing Spider-Men.",
+        "Two identical kings, face to face, each pointing at the other. Whoever has to move breaks the meme and loses the stand-off."),
+    "frontrow": hook("🎟", "Front-row seats.",
+        "The star is on stage. The good seats are the three squares two rows in front of her. Get your king into any one of them and the show is yours."),
+    "window": hook("💺", "The window seat.",
+        "A rook's pawn is stuck in the window seat. There is no aisle on the far side, so nobody gets round, and nobody gets out."),
+    "homer": hook("🌳", "Homer into the hedge.",
+        "When you are pushed back, do the Homer Simpson: straight backwards into the bushes. Not left, not right. Then pop out facing their king."),
+    "blank": hook("⬜", "Taylor Swift's Blank Space.",
+        "Draw the box. If the king is in the Blank Space, or can step into it, he catches the pawn."),
+    "fourth": hook("📅", "May the Fourth.",
+        "Rook to the <b>fourth</b> rank. If you remember one number in rook endings, make it Star Wars Day."),
+    "gandalf": hook("🧙", "Gandalf on the bridge.",
+        "Your king walks down to the bridge, the rook plants itself in the way, and the checks stop there."),
+    "phil": hook("🦫", "Punxsutawney Phil-idor.",
+        "Phil the groundhog sits tight on the third rank. The moment the pawn steps forward he bolts to the far end of the board. Then it is Groundhog Day: check, check, check, the same day for ever."),
+    "bobsled": hook("🛷", "Cool Runnings.",
+        "A bobsled gets pushed from behind. Your rook is the pusher and the pawn is the sled. A rook standing in front of the sled is just about to be run over."),
+    "kondo": hook("🧹", "Marie Kondo.",
+        "Ahead? Tidy up. Trade off pieces, one after another. But the pawns spark joy, so the pawns stay."),
+    "cookie": hook("🍪", "Cookie Monster.",
+        "Behind? Pawns are cookies. Eat every last one, because with none left they cannot win."),
+    "homealone": hook("🏠", "Home Alone.",
+        "The queens have left the house. The king is Kevin: out of the bedroom and into the middle of the living room."),
+}
 
 
 # ================================================================== lessons
@@ -54,6 +95,11 @@ A caution: about 45 different cuts were tried to get these, so treat them as a p
 <b>If time is short, start with 1, 4 and 5.</b> A later check against solved endgames found that with seven pieces or fewer you are already as good as your opponents (see <i>What the endgame check found</i>). The gap is in bigger endings, so 2 and 3 are worth one pass, not a campaign.
 
 The rule inside each lesson is standard teaching. The data only chose the order. Every position in these lessons with seven pieces or fewer has been checked move by move against an endgame tablebase, which is a complete solved table, so "wins" and "draws" here are facts and not engine opinions."""),
+        S("""<b>Why there is a groundhog in here.</b> Each lesson hangs its key move on one silly picture: Olivia Rodrigo's security, Homer in the hedge, Phil the groundhog. The picture is a handle, not the lesson. Always tie it to what you see on the board: <i>this</i> shape, so <i>that</i> move.
+
+What makes it stick is being asked later, when you have half forgotten. So each lesson ends with a position to solve, and the <i>Do you remember?</i> deck brings the positions back a day later, then three, then a week or more.
+
+The moves now play out on the board. Tap a move under the board to jump to it, or Replay to see it again."""),
     ]))
 
     # ---------------------------------------------------------- support before pushing
@@ -66,14 +112,16 @@ It is the wrong move. `e4` draws. `Ke4` wins.""",
           play="e4 Kd6", tb="D"),
         S("""After `Ke4` the king leads and the pawn follows behind it. Black has to give way to one side, and the white king goes round the other.
 
-The pawn does not move until the king has cleared its road. That is the whole idea, and it is the same idea in every ending with a passed pawn.""",
-          fen="8/8/4k3/8/3K4/4P3/8/8 w - - 0 1", play="Ke4 Kd6 Kf5", tb="W"),
+The pawn does not move until the king has cleared its road. That is the whole idea, and it is the same idea in every ending with a passed pawn.
+
+""" + H["security"] + """""",
+          fen="8/8/4k3/8/3K4/4P3/8/8 w - - 0 1", play="Ke4 Kd6 Kf5", tb="W", stick="f5:🕶 e3:🎤"),
         S("""<b>The same question with rooks on.</b> White to move, a pawn up. `e6` looks natural and throws the win away.""",
           fen="4k3/R7/8/3KP3/8/8/8/5r2 w - - 0 1", arrows="e5e6:r d5e6:g", tb="W"),
         S("""After `e6` your king has lost its shelter: the square e6 was where it would have hidden from checks. Now the rook checks from behind for ever. Draw.""",
           play="e6 Rd1+ Kc6 Rc1+ Kd6 Rd1+", tb="D"),
-        S("""`Ke6` instead. King first. The king keeps its shelter in front of the pawn, `Ra8+` is in the air, and the pawn comes up behind the king later. This wins.""",
-          fen="4k3/R7/8/3KP3/8/8/8/5r2 w - - 0 1", play="Ke6", arrows="a7a8:y", tb="W"),
+        S("""`Ke6` instead. King first. The king keeps its shelter in front of the pawn, `Ra8+` is in the air, and the pawn comes up behind the king later. This wins. Same security detail, bigger venue.""",
+          fen="4k3/R7/8/3KP3/8/8/8/5r2 w - - 0 1", play="Ke6", arrows="a7a8:y", tb="W", stick="e6:🕶 e5:🎤"),
         S("""<b>Before you push a passed pawn, three questions.</b>
 <ol class="tight"><li>Once it has moved, is it attacked more times than it is defended?</li>
 <li>Is the square in front of it one I control, or will a piece simply sit there and block it?</li>
@@ -83,14 +131,18 @@ If in doubt, improve the helper and push next move. A passed pawn that waits one
 Your own games agree with this. With a passed pawn on the board your extra errors are spread over every kind of move, and you push it exactly as often as your opponents do. So the problem is not too much pushing or too little. It is the order: pawn first, helpers second.
 
 The deck <i>Your passed pawns</i> has positions from your own games to practise on."""),
+        Q("New position. White to play and win. Who goes in first?", "Kf4", "Security first. The pawn waits on f3 until the king has cleared the road.",
+          fen="8/8/5k2/8/4K3/5P2/8/8 w - - 0 1", hint="Olivia Rodrigo and her security"),
     ]))
 
     # ---------------------------------------------------------- king in front: opposition
     L.append(build("EL-opposition", "King in front of the pawn", "opposition and key squares", False, [
         S("""<b>One position, two results.</b> King and pawn against king. If it is Black's move here, White wins. If it is White's move, it is a draw.
 
-The reason is called the <b>opposition</b>: the kings face each other with one square between them, and whoever has to move must step aside and let the other king through.""",
-          fen="8/3k4/8/3K4/3P4/8/8/8 b - - 0 1", tb="W"),
+The reason is called the <b>opposition</b>: the kings face each other with one square between them, and whoever has to move must step aside and let the other king through.
+
+""" + H["spidey"] + """""",
+          fen="8/3k4/8/3K4/3P4/8/8/8 b - - 0 1", tb="W", stick="d5:👆 d7:👇"),
         S("""Black to move has to give way. `Ke7`, and the white king goes round the other side with `Kc6`. This is <b>outflanking</b>.""",
           play="Ke7 Kc6", arrows="d5c6:g", tb="W"),
         S("""`Kd8` `Kd6`. Opposition again. Not the pawn yet: `d5` here would let Black draw with `Kc8`.""",
@@ -101,8 +153,10 @@ The reason is called the <b>opposition</b>: the kings face each other with one s
           fen="8/3k4/8/3K4/3P4/8/8/8 w - - 0 1", play="Ke5 Ke7 d5 Kd7 d6 Kd8 Ke6 Ke8 d7+ Kd8 Kd6", tb="D"),
         S("""<b>Key squares.</b> You do not have to work out the opposition every time. For a pawn that has not crossed the middle of the board, the three squares two ranks in front of it are its key squares. Here: d5, e5 and f5 for the pawn on e3.
 
-If your king reaches any one of them, the position is won, whoever is to move.""",
-          fen="8/8/4k3/8/3K4/4P3/8/8 w - - 0 1", marks="d5:y e5:y f5:y", tb="W"),
+If your king reaches any one of them, the position is won, whoever is to move.
+
+""" + H["frontrow"] + """""",
+          fen="8/8/4k3/8/3K4/4P3/8/8 w - - 0 1", marks="d5:y e5:y f5:y", tb="W", stick="e3:🎤 d5:🎟 e5:🎟 f5:🎟"),
         S("""`Ke4` takes the opposition. `Kd6` `Kf5`: outflank, and the king is on a key square.""",
           play="Ke4 Kd6 Kf5", marks="d5:y e5:y f5:y", tb="W"),
         S("""The pattern repeats all the way up the board. Opposition (`Ke5`), outflank (`Kf6`), and only then does the pawn step up behind the king.""",
@@ -111,16 +165,22 @@ If your king reaches any one of them, the position is won, whoever is to move.""
           play="Kd8 Kf7", marks="e6:g e7:g e8:g", tb="W"),
         S("""<b>The exception: rook's pawns.</b> With an a-pawn or an h-pawn there is no outside to go round. If the defending king gets to the corner in front of the pawn, it is a draw however well your king stands.
 
-So when you are trading down to a single pawn, a rook's pawn is the one to avoid being left with, and the one to leave your opponent with.""",
-          fen="k7/8/K7/P7/8/8/8/8 w - - 0 1", tb="D"),
+So when you are trading down to a single pawn, a rook's pawn is the one to avoid being left with, and the one to leave your opponent with.
+
+""" + H["window"] + """""",
+          fen="k7/8/K7/P7/8/8/8/8 w - - 0 1", tb="D", stick="a5:💺"),
+        Q("New position. White to play and win. Set up the stand-off.", "Ke4", "The kings point at each other and Black has to move first.",
+          fen="8/8/4k3/8/8/4K3/4P3/8 w - - 0 1", hint="the pointing Spider-Men"),
     ]))
 
     # ---------------------------------------------------------- defending K+P
     L.append(build("EL-defend", "Defending against a lone pawn", "straight back, then face the king", True, [
         S("""You are Black, a pawn down, and the pawn has just come to the sixth rank. Your king has three squares to go back to. One of them draws.""",
           fen="8/4k3/8/3KP3/8/8/8/8 w - - 0 1", play="e6", marks="d8:y e8:y f8:y", tb="D"),
-        S("""`Ke8`. <b>Straight back.</b> From here you can answer whichever side the white king comes up.""",
-          play="Ke8", tb="D"),
+        S("""`Ke8`. <b>Straight back.</b> From here you can answer whichever side the white king comes up.
+
+""" + H["homer"] + """""",
+          play="Ke8", tb="D", stick="e8:🌳"),
         S("""`Kd6` `Kd8`. Their king steps up beside the pawn and you face it. You have the opposition.""",
           play="Kd6 Kd8", tb="D"),
         S("""`e7+` `Ke8` `Ke6`. Stalemate. If White backs off instead, you do the same thing again. Draw.""",
@@ -131,6 +191,9 @@ So when you are trading down to a single pawn, a rook's pawn is the one to avoid
 
 <b>The defender's rule, in three parts:</b> stay in front of the pawn. When you are pushed back, go straight back. When their king steps up beside the pawn, step in front of it.""",
           play="Ke8 e7 Kf7 Kd7", tb="W"),
+        Q("Now you are White, a pawn down. Their pawn has just arrived on f3. One square draws.", "Kf1", "Straight back into the hedge.",
+          fen="8/8/8/8/4k3/5p2/5K2/8 w - - 0 1", hint="what would Homer do?", flip=False),
+        Q("Their king steps up. Your move.", "Ke1", "Pop out facing their king. Draw.", play="Ke3", hint="out of the hedge, facing him", flip=False),
     ]))
 
     # ---------------------------------------------------------- square
@@ -139,7 +202,9 @@ So when you are trading down to a single pawn, a rook's pawn is the one to avoid
 
 Draw a square with the pawn in one corner and the queening square in another. Here the pawn on b4 has four steps to go, so the square is b4, f4, f8, b8.
 
-<b>If the king is inside the square, or can step into it on its move, it catches the pawn. If not, the pawn queens.</b>""",
+<b>If the king is inside the square, or can step into it on its move, it catches the pawn. If not, the pawn queens.</b>
+
+""" + H["blank"] + """""",
           fen="8/8/8/6k1/1P6/8/8/7K w - - 0 1", marks="b4:y f4:y f8:y b8:y", arrows="b4b8:y b8f8:y f8f4:y f4b4:y", tb="W"),
         S("""Here the king on g5 is outside the square and it is White's move. The pawn simply runs, and the king stays one step short the whole way.""",
           play="b5 Kf5 b6 Ke6 b7 Kd7 b8=Q", tb="W"),
@@ -152,6 +217,8 @@ Draw a square with the pawn in one corner and the queening square in another. He
         S("""<b>When to use it.</b> Before you trade the last pieces into a pawn race, or let one pawn go to chase another, draw the square first.
 
 One caution. The rule is for a lone pawn against a lone king. If the attacker's king can block the defender's path, or another pawn is in the way, count the moves instead."""),
+        Q("New position. Black to play and draw. Step into the box.", "Kc5", "The box runs g4, c4, c8, g8. Any square inside it on this move would do.",
+          fen="8/8/8/1k6/6P1/8/8/K7 b - - 0 1", hint="Blank Space: draw the box from g4", accept_all=True, flip=True),
     ]))
 
     # ---------------------------------------------------------- Lucena
@@ -162,38 +229,54 @@ Your pawn is on the seventh rank, your king is in front of it, and their king is
           fen="6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1", tb="W"),
         S("""`Re1+` first. Push their king one file further away.""",
           play="Re1+ Kd7", tb="W"),
-        S("""`Re4`. <b>The key move: the rook goes to the fourth rank.</b> It will be a shelter for your king, four ranks up the board. This is the bridge.""",
-          play="Re4", arrows="e1e4:g", tb="W"),
+        S("""`Re4`. <b>The key move: the rook goes to the fourth rank.</b> It will be a shelter for your king, four ranks up the board. This is the bridge.
+
+""" + H["fourth"] + """""",
+          play="Re4", arrows="e1e4:g", tb="W", stick="e4:📅"),
         S("""Black can only wait. Now the king steps out, and walks down the board towards the checking rook.""",
           play="Rh1 Kf7 Rf1+ Kg6 Rg1+ Kf6 Rf1+ Kg5 Rg1+", tb="W"),
         S("""`Rg4`. The rook blocks the last check. The checks are over and the pawn queens.
 
-<b>What to remember:</b> pawn on the seventh with the king in front of it; rook to the fourth rank; king out and towards the rook; block.""",
-          play="Rg4", arrows="e4g4:g", tb="W"),
+<b>What to remember:</b> pawn on the seventh with the king in front of it; rook to the fourth rank; king out and towards the rook; block.
+
+""" + H["gandalf"] + """""",
+          play="Rg4", arrows="e4g4:g", tb="W", stick="g4:🧙"),
+        Q("New position. Their king is already cut off. White to play and win, by the method.", "Re4", "May the Fourth: the bridge is up.",
+          fen="2K5/2P2k2/8/8/8/8/1r6/4R3 w - - 0 1", hint="which date is Star Wars Day?"),
+        Q("Your king has walked down through the checks. Finish it.", "Rc4", "Gandalf on the bridge. The checks are over.",
+          fen="8/2P2k2/8/2K5/4R3/8/8/2r5 w - - 0 1", hint="somebody has to stand on the bridge"),
     ]))
 
     # ---------------------------------------------------------- Philidor
     L.append(build("EL-philidor", "Rook endings: the drawing position", "Philidor, or the third-rank defence", True, [
         S("""This is the drawing one. You are Black and a pawn down. Your king stands on the queening square. The defence has two halves.""",
           fen="4k3/R7/8/3KP3/8/8/8/1r6 b - - 0 1", tb="D"),
-        S("""<b>First half: rook to your third rank</b> (the sixth, when you are Black). `Rb6`. It keeps their king from stepping forward. They can check, and your king just steps to e7 and back.""",
-          play="Rb6", arrows="b6h6:y", tb="D"),
+        S("""<b>First half: rook to your third rank</b> (the sixth, when you are Black). `Rb6`. It keeps their king from stepping forward. They can check, and your king just steps to e7 and back.
+
+""" + H["phil"] + """""",
+          play="Rb6", arrows="b6h6:y", tb="D", stick="b6:🦫"),
         S("""The only way for White to make progress is to push the pawn. `e6`. <b>That push is your signal.</b>""",
           play="e6", tb="D"),
-        S("""<b>Second half: rook to the far end of the board.</b> `Rb1`. Now that the pawn stands on e6, their king has lost the square where it would have hidden from checks.""",
-          play="Rb1", arrows="b6b1:g", tb="D"),
-        S("""Check from behind, for ever. The king has nowhere to hide. Draw.""",
+        S("""<b>Second half: rook to the far end of the board.</b> `Rb1`. Now that the pawn stands on e6, their king has lost the square where it would have hidden from checks. Phil has bolted.""",
+          play="Rb1", arrows="b6b1:g", tb="D", stick="b1:🦫"),
+        S("""Check from behind, for ever. The king has nowhere to hide. Draw. Groundhog Day.""",
           play="Kd6 Rd1+ Ke5 Re1+ Kf6 Rf1+", tb="D"),
         S("""<b>What loses.</b> The same ending with the rook sitting passively on the back rank. `Kf6` and the king walks in, the pawn follows to e6 and e7, and the passive rook can do nothing about it. With a centre pawn, this is lost.
 
 So: rook on the third rank until the pawn advances, then to the far end and check.""",
           fen="1r2k3/R7/8/4PK2/8/8/8/8 w - - 0 1", play="Kf6", flip=False, tb="W"),
+        Q("New position. You are Black, a pawn down. Where does Phil sit?", "Rg6", "Third rank, and wait.",
+          fen="3k4/7R/8/3PK3/8/8/8/6r1 b - - 0 1", hint="Phil sits tight on the third rank"),
+        Q("The pawn steps forward. Now what?", "Rg1", "He bolts to the far end, ready to check for ever.", play="d6",
+          hint="Phil has seen the pawn move"),
     ]))
 
     # ---------------------------------------------------------- rook behind
     L.append(build("EL-rookbehind", "Rooks belong behind passed pawns", "yours or theirs", False, [
-        S("""<b>Behind your own pawn.</b> Every step the pawn takes gives your rook more room, and their rook is stuck in front of it as a blocker. Here White wins by simply walking the king up to b7.""",
-          fen="r7/P5k1/8/8/3K4/8/8/R7 w - - 0 1", tb="W"),
+        S("""<b>Behind your own pawn.</b> Every step the pawn takes gives your rook more room, and their rook is stuck in front of it as a blocker. Here White wins by simply walking the king up to b7.
+
+""" + H["bobsled"] + """""",
+          fen="r7/P5k1/8/8/3K4/8/8/R7 w - - 0 1", tb="W", stick="a1:💪 a7:🛷"),
         S("""The king arrives, the blocking rook has to move away, and the pawn queens.""",
           play="Kc5 Kf7 Kb6 Ke7 Kb7 Rd8 a8=Q", tb="W"),
         S("""<b>The same pawn and the same kings, with the rooks swapped.</b> Now your rook is the one stuck in front, and theirs is behind the pawn. This is a draw.
@@ -203,17 +286,21 @@ Your rook cannot leave a8 without letting the pawn go. When your king comes up t
         S("""<b>The same rule from the other side.</b> When they have the passed pawn, your rook goes behind it. From there it attacks the pawn all the way up the board and keeps its freedom, and their rook ends up tied to defending.
 
 In your close rook endings the extra errors are in king and pawn moves, and your rook moves are as good as your opponents'. So read this lesson as being about the pawn: before it advances, ask where its rook is."""),
+        Q("New position. White to play and win. Where does the rook belong?", "Ra1", "Behind the sled.",
+          fen="8/r5k1/P7/8/3K4/8/8/7R w - - 0 1", hint="Cool Runnings: who pushes, and from where?"),
     ]))
 
     # ---------------------------------------------------------- trading / king
     L.append(build("EL-trades", "What to trade, and where the king goes", "two rules of thumb", False, [
         S("""<b>Ahead: trade pieces. Behind: trade pawns.</b>
 
-The reason is that a piece cannot win by itself. King and knight against king is a draw. King and bishop against king is a draw. An extra piece wins only because it helps a pawn to queen. So the side that is ahead needs pawns left on the board, and the side that is behind wants them gone."""),
+The reason is that a piece cannot win by itself. King and knight against king is a draw. King and bishop against king is a draw. An extra piece wins only because it helps a pawn to queen. So the side that is ahead needs pawns left on the board, and the side that is behind wants them gone.
+
+""" + H["kondo"] + """""" + H["cookie"] + """"""),
         S("""White is a whole knight up. It is Black's move, and Black draws on the spot.""",
           fen="8/8/6kp/8/3NK1P1/8/8/8 b - - 0 1", tb="D"),
         S("""`h5`. It offers to trade the last pair of pawns. After `gxh5+` `Kxh5` White has king and knight against a bare king, which cannot be won.""",
-          play="h5 gxh5+ Kxh5", tb="D"),
+          play="h5 gxh5+ Kxh5", tb="D", stick="h5:🍪"),
         S("""The same position with White to move. `Kf4` stops the trade: now `h5` is met by `g5`, keeping the pawn. White keeps the pawn, and the extra knight wins.""",
           fen="8/8/6kp/8/3NK1P1/8/8/8 w - - 0 1", play="Kf4", tb="W"),
         S("""`h5` `g5`. The pawn steps past and stays on the board. This is winning.
@@ -222,9 +309,63 @@ When you are ahead, every pawn trade deserves a second look. When you are behind
           play="h5 g5", tb="W"),
         S("""<b>King to the centre once the queens are off.</b> In the middlegame the king hides. In the endgame it is a strong piece, and the pawn lessons show why: the result usually depends on which king gets in front of which pawn first.
 
-In your endgames without queens your king stands slightly further from the centre than your opponents' kings do. The difference is small. But the first two or three moves after the queens come off are the cheapest moment to fix it: if nothing is hanging and there is nothing to take, the king move towards the centre is rarely wrong."""),
+In your endgames without queens your king stands slightly further from the centre than your opponents' kings do. The difference is small. But the first two or three moves after the queens come off are the cheapest moment to fix it: if nothing is hanging and there is nothing to take, the king move towards the centre is rarely wrong.
+
+""" + H["homealone"] + """"""),
+        Q("New position. You are Black, a whole knight down. Draw on the spot.", "a5", "Cookie Monster. The last pawn goes, and king and knight cannot win.",
+          fen="8/8/pk6/8/1P1KN3/8/8/8 b - - 0 1", hint="you are behind, so what are pawns?", flip=True),
     ]))
     return L
+
+
+# ================================================================== recall: the hooks, cold
+def recall_cards():
+    """Same ideas on positions the lessons do not use. No hook in the question; the hook is
+    the hint and comes back in the answer. The page schedules this deck (1, 3, 7, 16, 35 days)."""
+    R = []
+
+    def c(slug, sub, flip, *items):
+        R.append(build("EH-" + slug, "Do you remember?", sub, flip, list(items)))
+    c("sup-b", "Black to play and win", True,
+      Q("One move wins.", "Ke5", H["security"], fen="8/8/4p3/3k4/8/4K3/8/8 b - - 0 1", hint="who walks in ahead of Olivia Rodrigo?"))
+    c("phil", "Black to play and draw", True,
+      Q("A pawn down. Set up the defence.", "Rh6", H["phil"], fen="2k5/6R1/8/2PK4/8/8/8/7r b - - 0 1", hint="think February 2nd"),
+      Q("They push. Now?", "Rh1", "The pawn moved, so Phil bolts to the far end.", play="c6", hint="the groundhog saw something"))
+    c("trade-w", "White to play and win", False,
+      Q("A knight up, and ...a5 is coming. Keep the win with the king.", "Kc4", "Now ...a5 is met by b5 and the pawn stays. " + H["kondo"],
+        fen="8/8/pk6/8/1P1KN3/8/8/8 w - - 0 1", hint="ahead: what sparks joy?"))
+    c("opp-side", "Whose move matters", False,
+      C("White to move. What is the result with best play?", ["White wins", "Draw"], 1,
+        "White has to move, so White breaks the stand-off. With Black to move, White would win. " + H["spidey"],
+        fen="8/5k2/8/5K2/5P2/8/8/8 w - - 0 1", tb="D"))
+    c("bridge", "White to play and win", False,
+      Q("Pawn on the seventh, king in front, their king cut off. The method move?", "Rd4", H["fourth"], fen="5K2/2k2P2/8/8/8/8/6r1/3R4 w - - 0 1", hint="which rank? Think Star Wars Day"),
+      Q("The king has walked down. End the checks.", "Rf4", H["gandalf"], fen="8/2k2P2/8/5K2/3R4/8/8/5r2 w - - 0 1", hint="who stands on the bridge?"))
+    c("square-w", "White to move", False,
+      C("Does the pawn queen, or does the king catch it?", ["It queens", "The king catches it"], 0,
+        "The box runs g4, c4, c8, g8. The king on b5 is outside it and it is White's move. " + H["blank"],
+        fen="8/8/8/1k6/6P1/8/8/K7 w - - 0 1", tb="W", rmarks="g4:y c4:y c8:y g8:y"))
+    c("homer", "Black to play and draw", True,
+      Q("The pawn has just come to d6. Where does the king go?", "Kd8", H["homer"], fen="8/3k4/3P4/2K5/8/8/8/8 b - - 0 1", hint="Springfield. A hedge."),
+      Q("Their king comes up. Your move.", "Kc8", "Out of the hedge, facing him.", play="Kc6", hint="face the king"))
+    c("behind", "White to play and win", False,
+      Q("Where does the rook belong?", "Rh1", H["bobsled"], fen="8/1k5r/7P/8/4K3/8/8/R7 w - - 0 1", hint="Jamaica, 1988, ice"))
+    c("queens", "White to move", False,
+      C("The queens have just come off. Nothing is hanging and there is nothing to take. What is the default?",
+        ["Push a passed pawn", "King towards the centre", "Tuck the king in safely", "Trade a pair of pawns"], 1, H["homealone"], fen="6k1/pp3ppp/4p3/8/8/4P3/PP3PPP/6K1 w - - 0 1"))
+    c("sup-rook", "White to play and win", False,
+      Q("Rooks on, a pawn up. One move wins.", "Kd6", H["security"], fen="3k4/7R/8/3PK3/8/8/8/2r5 w - - 0 1", hint="the star does not go first"))
+    c("window", "White to move", False,
+      C("Your king is as good as it gets. Result?", ["White wins", "Draw"], 1, "With a rook's pawn there is no way round. " + H["window"],
+        fen="7k/8/6KP/8/8/8/8/8 w - - 0 1", tb="D"))
+    c("opp", "White to play and win", False,
+      Q("Take the stand-off.", "Kd4", H["spidey"], fen="8/8/3k4/8/8/3K4/2P5/8 w - - 0 1", hint="two identical kings, pointing"))
+    c("frontrow", "The pawn is on c3", False,
+      C("Your king wants a key square. Which three?", ["b4, c4, d4", "b5, c5, d5", "b6, c6, d6"], 1, "Two rows in front of the pawn. " + H["frontrow"],
+        fen="8/8/2k5/8/3K4/2P5/8/8 w - - 0 1", rmarks="b5:y c5:y d5:y"))
+    c("cookie", "Black to play and draw", True,
+      Q("A knight down. Find the draw.", "g5", H["cookie"], fen="8/8/5kp1/8/2NK1P2/8/8/8 b - - 0 1", hint="you are behind, and hungry"))
+    return R
 
 
 # ================================================================== rook method drills
@@ -792,6 +933,7 @@ def main():
     out = {}
     try:
         out["eg_lessons"] = write_deck({"id": "eg_lessons", "title": "Endgame lessons", "cards": lessons()})
+        out["eg_recall"] = write_deck({"id": "eg_recall", "title": "Do you remember?", "cards": recall_cards()})
         out["eg_rook"] = write_deck({"id": "eg_rook", "title": "Rook-ending methods", "cards": rook_drills()})
         out["eg_square"] = write_deck({"id": "eg_square", "title": "The square of the pawn", "cards": square_cards()})
         out["eg_kpk"] = write_deck({"id": "eg_kpk", "title": "King and pawn: the only move", "cards": kpk_cards()})
