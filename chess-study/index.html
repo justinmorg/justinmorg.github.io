@@ -91,6 +91,12 @@ svg.bd{display:block;width:100%;height:auto;user-select:none;-webkit-user-select
 .next{display:block;background:var(--ink);color:var(--paper);text-decoration:none;padding:.8rem 1rem;margin:.6rem 0 1rem}
 .next small{display:block;font-family:'Roboto Mono',monospace;font-size:.72rem;opacity:.8}
 .next b{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:1.35rem;line-height:1.15}
+.next.watch{background:var(--paper);color:var(--ink);border:1px solid var(--ink);margin-top:-.4rem}
+.vid{border-top:1px solid var(--rule);padding:.8rem 0 .3rem}
+.vid p{margin:.2rem 0;font-size:.95rem}
+.vid .vb{font-family:'Roboto Mono',monospace;font-size:.78rem;color:var(--muted)}
+.vid .vt{font-weight:600;color:var(--blue)}
+.vid .row .btn{flex:0 0 auto}
 .stage{border-top:1px solid var(--rule)}
 .stage summary{display:flex;gap:.7rem;align-items:center;min-height:3rem;cursor:pointer;list-style:none;font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:1.2rem}
 .stage summary::-webkit-details-marker{display:none}
@@ -213,25 +219,60 @@ function findDeckMeta(id){ var out=null; manifest.groups.forEach(function(g){ g.
 // a drill card counts once it has been finished (hist), not when only its first question was answered
 function cardDone(r,kind){ return !!r && (kind==='lesson'? !!r.read : kind==='drill'? !!(r.hist&&r.hist.length) : (r.n>0)); }
 function cardMissed(r,kind){ return kind==='drill' && cardDone(r,kind) && !r.ok; }
+function pathState(m,s){ // where he is in the suggested order: per-stage rows, next deck, next video
+  var out={stages:[],next:null,watch:null,openAt:-1};
+  (m.path||[]).forEach(function(p,i){
+    var rows=p.decks.map(function(x){ var d=findDeckMeta(x[0]), n=0; d.keys.forEach(function(k){ if(cardDone(s[k],d.kind))n++; });
+      var r={d:d,n:Math.min(n,x[1]),want:x[1],full:n>=x[1],stage:i}; if(!r.full&&!out.next)out.next=r; return r; });
+    var left=rows.filter(function(r){return !r.full;}).length; if(left&&out.openAt<0)out.openAt=i;
+    out.stages.push({p:p,rows:rows,left:left});
+  });
+  (m.path||[]).forEach(function(p,i){ if(out.watch||(out.next&&i!==out.next.stage))return;
+    (p.videos||[]).forEach(function(v){ if(!out.watch&&v.kind!=='list'&&!(s[v.id]&&s[v.id].n))out.watch={v:v,stage:i}; }); });
+  return out;
+}
+function mins(v){ return v.mins?v.mins+' min':'playlist'; }
+function nextHtml(P){
+  var h=[];
+  if(P.next) h.push('<a class="next" href="#/d/'+P.next.d.id+'"><small>Next up &middot; stage '+(P.next.stage+1)+' of '+P.stages.length+'</small><b>'+P.next.d.title+'</b><small>'+P.next.n+' of '+P.next.want+' done</small></a>');
+  else h.push('<p class="note">You have been through the whole order. Redo what you missed, or pick anything you like.</p>');
+  if(P.watch) h.push('<a class="next watch" href="#/videos"><small>Next to watch &middot; '+mins(P.watch.v)+'</small><b>'+P.watch.v.title+'</b><small>'+P.watch.v.by+'</small></a>');
+  return h.join('');
+}
 function pathHtml(m,s){
   if(!m.path) return '';
-  var h=[], next=null, openAt=-1;
-  var stages=m.path.map(function(p,i){
-    var rows=p.decks.map(function(x){ var d=findDeckMeta(x[0]), n=0; d.keys.forEach(function(k){ if(cardDone(s[k],d.kind))n++; });
-      var full=n>=x[1]; if(!full&&!next){ next={d:d,n:n,want:x[1],stage:i}; } return {d:d,n:Math.min(n,x[1]),want:x[1],full:full}; });
-    var left=rows.filter(function(r){return !r.full;}).length; if(left&&openAt<0)openAt=i;
-    return {p:p,rows:rows,left:left};
-  });
-  h.push('<h2>Suggested order</h2>');
-  if(next) h.push('<a class="next" href="#/d/'+next.d.id+'"><small>Next up &middot; stage '+(next.stage+1)+' of '+stages.length+'</small><b>'+next.d.title+'</b><small>'+next.n+' of '+next.want+' done</small></a>');
-  else h.push('<p class="note">You have been through the whole order. Redo what you missed, or pick anything below.</p>');
-  stages.forEach(function(st,i){
-    h.push('<details class="stage"'+(i===openAt?' open':'')+'><summary><span class="sn">'+(i+1)+'</span><span class="st">'+st.p.title+'</span><span class="sn">'+(st.left?(st.rows.length-st.left)+' / '+st.rows.length+' decks':'\u2713 done')+'</span></summary><p>'+st.p.why+'</p>');
+  var h=[], P=pathState(m,s);
+  h.push('<h2>Suggested order</h2>'+nextHtml(P));
+  P.stages.forEach(function(st,i){
+    h.push('<details class="stage"'+(i===P.openAt?' open':'')+'><summary><span class="sn">'+(i+1)+'</span><span class="st">'+st.p.title+'</span><span class="sn">'+(st.left?(st.rows.length-st.left)+' / '+st.rows.length+' decks':'\u2713 done')+'</span></summary><p>'+st.p.why+'</p>');
     st.rows.forEach(function(r){ h.push('<a href="#/d/'+r.d.id+'">'+r.d.title+'<span>'+(r.full?'\u2713 ':'')+r.n+' / '+r.want+(r.want<r.d.keys.length?' of '+r.d.keys.length:'')+'</span></a>'); });
+    if(st.p.videos&&st.p.videos.length){ var w=st.p.videos.filter(function(v){return s[v.id]&&s[v.id].n;}).length; h.push('<a href="#/videos/'+(i+1)+'">Videos for this stage<span>'+w+' / '+st.p.videos.length+' watched</span></a>'); }
     h.push('</details>');
   });
   h.push('<p class="dim">'+m.later+'</p>');
   return h.join('');
+}
+function videosPage(at){
+  getManifest().then(function(m){
+    function draw(){
+      var s=load(), h=['<div class="top"><a class="back" href="#/">&larr; All</a><span class="dt">Videos</span></div><div class="lg"><p class="dim" style="margin-top:.8rem">Matched to the suggested order. Each opens in YouTube. Tap Watched when you finish one; tap again each time you rewatch.</p>'];
+      (m.path||[]).forEach(function(p,i){ if(!p.videos||!p.videos.length)return;
+        h.push('<h2 id="vs'+(i+1)+'">'+(i+1)+'. '+p.title+'</h2>');
+        p.videos.forEach(function(v){ var n=(s[v.id]&&s[v.id].n)||0;
+          h.push('<div class="vid"><a class="vt" href="'+v.url+'" target="_blank" rel="noopener">'+v.title+'</a><p class="vb">'+v.by+' &middot; '+mins(v)+'</p><p>'+v.why+'</p><div class="row"><button class="btn sm'+(n?' on':'')+'" data-v="'+v.id+'" data-n="1">'+(n?'\u2713 Watched'+(n>1?' '+n+' times':''):'Watched')+'</button>'+(n?'<button class="btn sm ghost" data-v="'+v.id+'" data-n="-1">Undo</button>':'')+'</div></div>'); });
+      });
+      h.push('</div>'); app.innerHTML=h.join('');
+      Array.prototype.forEach.call(app.querySelectorAll('[data-v]'),function(b){ b.onclick=function(){ var d=+b.getAttribute('data-n'); put(b.getAttribute('data-v'),function(r){ r.n=Math.max(0,(r.n||0)+d); if(d>0)r.ts=Date.now(); }); draw(); }; });
+    }
+    draw(); var el=at&&document.getElementById('vs'+at); if(el) window.scrollTo(0,el.getBoundingClientRect().top+window.pageYOffset-60); else window.scrollTo(0,0);
+  }).catch(function(e){ app.innerHTML='<p style="padding:2rem 0">Could not load the videos ('+e.message+').</p>'; });
+}
+// shown when a deck reaches its "enough for now" number, or its last card
+function donePage(deck,ci){
+  var P=pathState(manifest,load()), more=ci+1<deck.cards.length;
+  R=null;
+  app.innerHTML='<div class="top"><a class="back" href="#/">&larr; All</a><span class="dt">'+deck.title+'</span></div><h2>'+(more?'That\u2019s enough of this one for now':'End of the deck')+'</h2>'+nextHtml(P)+(more?'<div class="row"><a class="btn ghost" href="#/d/'+deck.id+'/'+(ci+1)+'">Keep going in this deck</a></div>':'');
+  window.scrollTo(0,0);
 }
 
 // ---------------------------------------------------------------- hub
@@ -243,6 +284,7 @@ function hub(){
     if(m.note) h.push('<p class="note">'+m.note+'</p>');
     var lg=loadLog(), wk=lg.filter(function(e){ return monday(e.date)===monday(today()); }).length;
     h.push('<a class="deck" href="#/log"><span class="dtag">LOG</span><span class="dbody"><h3>Review log</h3><p>After you review a real loss, log the turning point here. Keeps your weekly count of mistake types and how often your gut call was right.</p></span><span class="dprog">'+lg.length+' logged'+(lg.length?'<br><b>'+wk+' this week</b>':'')+'</span></a>');
+    h.push('<a class="deck" href="#/videos"><span class="dtag play">TV</span><span class="dbody"><h3>Videos</h3><p>Danya on endgames, chessbrah on the Caro and slow games, matched to the order below.</p></span></a>');
     h.push(pathHtml(m,s));
     m.groups.forEach(function(g){
       h.push('<h2>'+g.title+'</h2><p class="gblurb">'+g.blurb+'</p>');
@@ -571,7 +613,12 @@ app.addEventListener('click',function(e){
   else if(a==='next'){
     if(R.si<R.card.steps.length-1){ R.si++; R.state=null; R.tstep=Date.now(); draw(); window.scrollTo(0,0); }
     else if(R.redo){ finishCard(); run(R.deck.id,R.ci+1,true); }
-    else { finishCard(); if(R.ci+1<R.deck.cards.length){ location.hash='#/d/'+R.deck.id+'/'+(R.ci+1); } else { location.hash='#/'; } }
+    else {
+      var id=R.deck.id, hit=function(){ return !TEST&&pathState(manifest,load()).stages.some(function(x){ return x.rows.some(function(r){ return r.d.id===id&&r.full; }); }); };
+      var was=hit(); finishCard();
+      if(!TEST&&(R.ci+1>=R.deck.cards.length||(!was&&hit()))) donePage(R.deck,R.ci);
+      else if(R.ci+1<R.deck.cards.length){ location.hash='#/d/'+R.deck.id+'/'+(R.ci+1); } else { location.hash='#/'; }
+    }
   }
   else if(a==='prevcard'){ location.hash='#/d/'+R.deck.id+'/'+(R.ci-1); }
   else if(a==='nextcard'){ location.hash='#/d/'+R.deck.id+'/'+(R.ci+1); }
@@ -611,7 +658,7 @@ function route(){
   var h=location.hash||'#/';
   var q=h.match(/^#\/d\/([A-Za-z0-9_-]+)\/missed/); if(q){ run(q[1],0,true); return; }
   var m=h.match(/^#\/d\/([A-Za-z0-9_-]+)(?:\/(\d+))?/);
-  if(m){ run(m[1], m[2]!=null?+m[2]:null); } else if(/^#\/log/.test(h)){ R=null; logPage(); } else { R=null; if(TEST) testHub(); else hub(); }
+  if(m){ run(m[1], m[2]!=null?+m[2]:null); } else if(/^#\/log/.test(h)){ R=null; logPage(); } else if(/^#\/videos/.test(h)){ R=null; videosPage((h.match(/videos\/(\d+)/)||[])[1]); } else { R=null; if(TEST) testHub(); else hub(); }
 }
 window.addEventListener('hashchange',route);
 route();

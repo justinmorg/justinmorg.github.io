@@ -6406,6 +6406,11 @@ progress carries over. No test.
   last attempt was not clean, linked under each deck.
 - **Hub order.** `PATH` in `build_study.py` -> `path` in `index.json`: five
   stages with an "enough for now" count per deck, plus a Next up button.
+  Reaching a deck's count (or its last card) shows the next item instead of the
+  next card. `VIDEOS` in the same file adds YouTube links per stage, page
+  `#/videos`; watch counts live in `study.v1` under `V-<youtube id>`. Metadata
+  read off YouTube 2026-12-22, videos not watched. Danya's "Principles of Chess
+  Endgames" covers pawn, knight and king topics; no rook-ending lesson found.
 - **`caro_which`:** the plan options were in the same order as the varieties,
   so the second answer was always on the same button as the first. Reordered
   per card, never on the same button.

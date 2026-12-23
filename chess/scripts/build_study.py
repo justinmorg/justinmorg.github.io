@@ -103,6 +103,46 @@ PATH = [
      "why": "Openings are already your strength. One pass, then leave them.",
      "decks": [["op_lessons", 5], ["op_drills", 30], ["caro_lessons", 5], ["caro_which", 24], ["caro_moves", 36]]},
 ]
+# Videos per stage (2026-12-22). [id, title, channel, minutes, why]. A playlist has kind "list" and
+# minutes None. Titles, channels and lengths read off YouTube on 2026-12-22; nobody has
+# watched them for this page, so `why` says only what the title or description supports.
+# First in each stage = shown as "Next to watch".
+def V(vid, title, by, mins, why, kind="video"):
+    url = "https://www.youtube.com/" + ("playlist?list=" if kind == "list" else "watch?v=") + vid
+    return {"id": "V-" + vid, "url": url, "title": title, "by": by, "mins": mins, "why": why, "kind": kind}
+
+
+VIDEOS = [
+    [V("QzNzqBJVKEY", "Tips for Analyzing your Chess Games", "Eric Rosen", 9,
+       "Short, and uses Lichess studies, the same place you'd save positions that don't make sense.")],
+    [V("NKBbyDDzzmw", "Mastering Positional Chess", "Daniel Naroditsky", 43,
+       "For the quiet moves, where nothing can be taken and you have to pick a plan."),
+     V("hzb5cFrZfz4", "When to Exchange Pieces", "Robert Plunkett's Chess Lab", 17,
+       "The same question as the trade decks: when a trade helps and when it hands the edge back. A small channel, so judge it for yourself.")],
+    [V("mhUoe2JBxco", "Principles of Chess Endgames: King Activity", "Daniel Naroditsky", 29,
+       "Start here. King moves are one of the two places your extra endgame errors come from."),
+     V("W0Lw4ox_n_M", "Understanding Passed Pawns", "Daniel Naroditsky", 54,
+       "Your gap is widest with a passed pawn on the board. Goes with the Your passed pawns deck."),
+     V("D8yxw4t4F3A", "The Most Common Chess Mistakes: Missing Endgame Tactics", "Daniel Naroditsky", 12,
+       "Short. Tactics don't stop when the pieces come off."),
+     V("7EYY0JCuAlY", "Rook Endgames", "GM Josh Friedel, Saint Louis Chess Club", 49,
+       "I didn't find a basic rook-ending lesson in Danya's series, so this fills in. Opens with building the bridge, as in the Rook-ending methods deck."),
+     V("olIn0oJccHI", "Analyzing the Rook's Secrets (CCT endgames, part 2)", "Daniel Naroditsky", 52,
+       "Rook endings from top-level games. Harder: save it for last."),
+     V("PLT1F2nOxLHOfQI_hFiDnnWj4lb5KsviJ_", "Danya's whole endgame playlist (18 videos)", "Daniel Naroditsky", None,
+       "Mostly pawn endings, where you already hold your own. For when you want more.", "list")],
+    [V("PLUjxDD7HNNTgX_ufiNv85dHl5cNYOlyxK", "Slowbrah (19 videos)", "chessbrah", None,
+       "Slow teaching games. Pause before a move and run the two looks yourself, then see what he says.", "list")],
+    [V("HI0Q1obUbXA", "Play the Caro-Kann Against Everything, 1200-1400", "chessbrah (Eric Hansen)", 66,
+       "Watch for the plans against each White set-up, not to copy moves: some of his lines may differ from yours."),
+     V("0B8A_9sGGbM", "Play the Caro-Kann Against Everything, 1400-1600", "chessbrah (Eric Hansen)", 61,
+       "The next one up, against players around your level."),
+     V("PLUjxDD7HNNTjVEZ_1I8E28uav9t_ltDKX", "The whole Caro-Kann speedrun (12 videos)", "chessbrah (Eric Hansen)", None,
+       "If you like the first two.", "list")],
+]
+assert len(VIDEOS) == len(PATH)
+for _st, _v in zip(PATH, VIDEOS):
+    _st["videos"] = _v
 LATER = "Leave for later, or skip: the walkthroughs, S1 to S3, and the small-endgame decks (TB, KP, SQ), where you already hold your own; and K2, once K1 feels easy."
 
 
