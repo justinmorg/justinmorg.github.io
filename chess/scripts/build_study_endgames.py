@@ -51,6 +51,8 @@ A caution: about 45 different cuts were tried to get these, so treat them as a p
 <li><b>The square of the pawn.</b> Whether a king catches a running pawn, without counting.</li>
 <li><b>Rook endings:</b> the winning position (Lucena), the drawing position (Philidor), and rooks behind passed pawns.</li>
 <li><b>Trading:</b> pieces when ahead, pawns when behind. King to the centre when the queens come off.</li></ol>
+<b>If time is short, start with 1, 4 and 5.</b> A later check against solved endgames found that with seven pieces or fewer you are already as good as your opponents (see <i>What the endgame check found</i>). The gap is in bigger endings, so 2 and 3 are worth one pass, not a campaign.
+
 The rule inside each lesson is standard teaching. The data only chose the order. Every position in these lessons with seven pieces or fewer has been checked move by move against an endgame tablebase, which is a complete solved table, so "wins" and "draws" here are facts and not engine opinions."""),
     ]))
 
@@ -785,7 +787,7 @@ def own_cards(games, eng):
 
 
 def main():
-    games = studylib.load()
+    games = studylib.frozen(studylib.load())
     eng = enginecheck.Engine(depth=20)
     out = {}
     try:

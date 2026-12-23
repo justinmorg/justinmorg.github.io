@@ -41,7 +41,7 @@ VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUE
 NAME = scanlib.NAME
 KINDS = ["They could win material", "They had a mating attack", "I missed a win of my own",
          "Nothing was lost yet: my position just got worse"]
-GUESS = ["I lost material", "I got mated or attacked", "My position slowly got worse", "The clock", "Not sure"]
+GUESS = ["I lost material", "I got mated or attacked", "I missed a win", "My position slowly got worse", "The clock", "Not sure"]
 
 
 def P(*paras):
@@ -350,6 +350,14 @@ def all_facts():
     return [facts(g) for g in GAMES]
 
 
+def first_reply_forcing(f):
+    post = f["post"]
+    if post.is_checkmate():
+        return True
+    m = chess.Move.from_uci(f["ref"][1][0])
+    return post.is_capture(m) or post.gives_check(m)
+
+
 def summary(F):
     K = [f for f in F if f["key"]]
     kinds = [sum(1 for f in K if f["kind"] == i) for i in range(4)]
@@ -363,6 +371,10 @@ def summary(F):
          "spent_med": statistics.median(f["spent"] for f in K),
          "spent_all": statistics.median(s for f in F for j, s in f["spend"].items() if fullmove(j) >= 10),
          "winning": sum(1 for f in K if f["W"][f["r"]["peak"]] >= 0.70 and f["r"]["peak"] < f["key"]),
+         # of the material / mate games: his move is met at once by a check or a capture,
+         # and (material only) scanlib calls the piece hanging, i.e. the two looks flag it
+         "forcing_first": sum(1 for f in K if f["kind"] in (0, 1) and first_reply_forcing(f)),
+         "looks": sum(1 for f in K if f["kind"] == 0 and f["cause"]),
          "first": F[0]["g"]["date"].replace(".", "-"), "last": F[-1]["g"]["date"].replace(".", "-")}
     return S
 
@@ -390,9 +402,10 @@ def lessons(S):
         "<b>No move lost it.</b> You lost on time with a good position, or resigned one. The review then is about the clock, not the moves.",
         "How the cards decide the name: the engine's best line for each side over the next few moves, with pawn 1, piece 3, rook 5, queen 9. Losing 2 points or more counts as losing material.")}]})
     cards.append({"k": "RVL-data", "t": "What your last %d losses say" % S["n"], "steps": [{"type": "show", "text": P(
-        "<b>In %d of the %d games where one move decided it, that move let your opponent do something forcing</b>: win material (%d games) or start a mating attack (%d). Look 1, &ldquo;after my move, what can they take or check?&rdquo;, would have been the question in most of these games." % (forcing, S["nk"], S["kinds"][0], S["kinds"][1]),
+        "<b>In %d of the %d games where one move decided it, that move let your opponent do something forcing</b>: win material (%d games) or start a mating attack (%d)." % (forcing, S["nk"], S["kinds"][0], S["kinds"][1]),
+        "<b>The question that fits is &ldquo;after my move, what checks and captures do they have?&rdquo;</b> In %d of those %d games the punishing reply was a check or a capture on the very next move. The shorter blitz check, the two looks (what can they take now; where does my piece land and what does it leave), flags only %d of the %d material games: in the rest the win takes a few moves, so nothing looks loose yet. When you have a few seconds to spare, spend them on their checks." % (S["forcing_first"], forcing, S["looks"], S["kinds"][0]),
         "The rest: %d where your position just got worse with no material lost, and %d where you missed a win of your own. In %d game%s you lost on time from a good position, and in %d you resigned a level one." % (S["kinds"][3], S["kinds"][2], S["clock"], "s" if S["clock"] != 1 else "", S["resign"]),
-        "<b>It wasn't the clock.</b> At the turning point you had a median of %s left (only %d of %d had under half a minute), and you spent a median of %ss on the deciding move, against %ss on a typical move from move 10 on. You took a bit longer and still missed it, which is the same picture as your two-year data: the time is there, the check isn't." % (clock(S["clk_med"]), S["clk_low"], S["nk"], ("%g" % S["spent_med"]), ("%g" % S["spent_all"])),
+        "<b>It wasn't the clock.</b> At the turning point you had a median of %s left (%s had under half a minute), and you spent a median of %ss on the deciding move, against %ss on a typical move from move 10 on. You took a bit longer and still missed it, which is the same picture as your two-year data: the time is there, the check isn't." % (clock(S["clk_med"]), "none of the %d" % S["nk"] if not S["clk_low"] else "%d of the %d" % (S["clk_low"], S["nk"]), ("%g" % S["spent_med"]), ("%g" % S["spent_all"])),
         "The turning point came around move %d, in the middlegame (range %d to %d). In %d of the %d you had been winning earlier (70%% chances or better) and let it go." % (round(S["move_med"]), S["move_lo"], S["move_hi"], S["winning"], S["nk"]),
         "<b>So what:</b> expect the review to keep naming the same kind of mistake. That's useful, not boring: a tally of your one-line notes over a few weeks tells you whether the two looks are starting to stick.",
         "<span class=\"dim\">How this was measured: Stockfish 16 at depth 16 on every position of the %d games; deeper (depth 20) on each deciding move. Winning chances use Lichess's scale. The turning point is the first of your moves, once you had dropped below 40%% for good, that cost at least 15 points of winning chances. Thirty games is a small sample: read the counts as rough shares, not exact rates.</span>" % S["n"])}]})

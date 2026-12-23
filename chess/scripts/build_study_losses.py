@@ -79,7 +79,7 @@ def material(f):
     elif theirs and not mine:
         s = "you're down %s" % count_words(theirs)
     else:
-        s = "you have %s against their %s, so %s on the count" % (count_words(mine), count_words(theirs), net_words(f["raw_mat"]))
+        s = "you have %s against %s, so %s on the count" % (count_words(mine), count_words(theirs), net_words(f["raw_mat"]))
     if f["raw_mat"] != net:
         s += " until you take back the piece they just captured; after that you're %s" % net_words(net)
     return s

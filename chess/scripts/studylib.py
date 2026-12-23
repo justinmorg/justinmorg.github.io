@@ -84,6 +84,17 @@ def load(refresh=False):
     return out
 
 
+# Blocks added to data/ after the first study decks were built on 2026-11-16. Those decks
+# (routine, endgames, openings) pick positions from the whole load, so a new block changes
+# the pick, replaces cards and orphans saved progress. They call frozen() instead of load().
+LATER_BLOCKS = ("2026_fblock",)
+
+
+def frozen(rows):
+    """Games or study_table rows, minus blocks added after the 2026-11-16 build."""
+    return [r for r in rows if r["block"] not in LATER_BLOCKS]
+
+
 def drilled_gids():
     """Game ids that already appear on the chess-drills pages (P / F / R / fresh)."""
     ids = set()

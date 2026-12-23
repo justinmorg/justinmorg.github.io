@@ -18,7 +18,7 @@ import os, sys, json, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "chess-study", "data")
-BUILT = "2026-11-16"
+BUILT = "2026-12-22"
 
 GROUPS = [
     {"title": "Review your own games",
@@ -81,6 +81,30 @@ GROUPS = [
      ]},
 ]
 
+# Suggested order shown at the top of the hub (2026-12-22). [deck id, cards that count as
+# "enough for now"]; the page marks a stage done when every deck reaches its number, so
+# nothing here asks for all 923 cards. Order: his own rule that review comes first, then the
+# band that has not improved (+1 to +3, notes/2026-12-18 section 12), then endgames ahead
+# ("Where study time should pay off"), then scanning, then the opening patch.
+PATH = [
+    {"title": "Set up the review habit",
+     "why": "Two short lessons, then six of your losses. After that, one a day, or one of your own new losses instead.",
+     "decks": [["review_lessons", 5], ["routine", 1], ["review_games", 6]]},
+    {"title": "When you're slightly better",
+     "why": "The one place your recent play has not improved: quiet decisions when you are one to three pawns' worth ahead.",
+     "decks": [["losses", 14], ["tr_lessons", 5], ["tr_keep", 36]]},
+    {"title": "Endgames you should win",
+     "why": "Your widest gap against same-rated opponents. Finish with a handful of play-outs.",
+     "decks": [["eg_tm", 6], ["eg_lessons", 9], ["eg_own", 24], ["eg_om", 30], ["eg_rook", 15], ["k1", 8]]},
+    {"title": "What can they do to me?",
+     "why": "Scanning practice in small doses. Good for ten-minute gaps, and fine to mix in with the stages above.",
+     "decks": [["anatomy", 10], ["s4", 25], ["s5b", 15], ["s5", 20], ["s6", 10]]},
+    {"title": "The opening patch, once",
+     "why": "Openings are already your strength. One pass, then leave them.",
+     "decks": [["op_lessons", 5], ["op_drills", 30], ["caro_lessons", 5], ["caro_which", 24], ["caro_moves", 36]]},
+]
+LATER = "Leave for later, or skip: the walkthroughs, S1 to S3, and the small-endgame decks (TB, KP, SQ), where you already hold your own; and K2, once K1 feels easy."
+
 
 def main():
     if "--all" in sys.argv:
@@ -100,9 +124,12 @@ def main():
             decks.append({"id": did, "tag": tag, "kind": kind, "title": title, "blurb": blurb,
                           "keys": [c["k"] for c in d["cards"]]})
         groups.append({"title": g["title"], "blurb": g["blurb"], "decks": decks})
-    man = {"built": BUILT,
+    size = {d["id"]: len(d["keys"]) for g in groups for d in g["decks"]}
+    for st in PATH:
+        for did, n in st["decks"]:
+            assert 0 < n <= size[did], (did, n)
+    man = {"built": BUILT, "path": PATH, "later": LATER,
            "lede": "Lessons, drills and play-outs built from your own games.",
-           "note": "First built on 2026-11-16, while the 900-game block was running. That block is now closed and scored, so everything here is open for practice.",
            "groups": groups}
     json.dump(man, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False,
               separators=(",", ":"), sort_keys=True)

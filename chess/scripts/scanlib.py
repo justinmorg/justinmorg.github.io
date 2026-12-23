@@ -47,6 +47,26 @@ def checks(board, color=None):
     return [m for m in b.legal_moves if b.gives_check(m)]
 
 
+def see_legal(board, move):
+    """Exchange on the destination square played out with legal moves only, so a
+    pinned piece cannot recapture. hanging.see counts it. Slower: used for
+    answer keys, not for selecting positions (changing `see` there would
+    reshuffle the decks and orphan saved progress)."""
+    if board.is_en_passant(move):
+        v = SEE_VAL[chess.PAWN]
+    else:
+        v = SEE_VAL[board.piece_type_at(move.to_square)]
+    if move.promotion:
+        v += SEE_VAL[move.promotion] - SEE_VAL[chess.PAWN]
+    b = board.copy(stack=False)
+    b.push(move)
+    best = 0
+    for r in list(b.legal_moves):
+        if r.to_square == move.to_square and r.promotion in (None, chess.QUEEN):
+            best = max(best, see_legal(b, r))
+    return v - best
+
+
 def cap_class(v, defended):
     if v >= WIN:
         return "wins" if defended else "free"
@@ -55,7 +75,7 @@ def cap_class(v, defended):
     return "fair"
 
 
-def captures(board, color=None):
+def captures(board, color=None, val=see):
     """Legal captures for `color`: list of dicts
     {move, see, cls} with cls in free / wins / pawn / fair.
     'free' = SEE >= 150 and the target has no defender at all."""
@@ -66,7 +86,7 @@ def captures(board, color=None):
     for m in b.legal_moves:
         if not b.is_capture(m) or b.piece_type_at(m.to_square) == chess.KING:
             continue
-        v = see(b, m)
+        v = val(b, m)
         tsq = m.to_square
         if b.is_en_passant(m):
             defended = True
@@ -77,8 +97,8 @@ def captures(board, color=None):
     return out
 
 
-def winning_captures(board, color=None):
-    return [c for c in captures(board, color) if c["see"] >= WIN]
+def winning_captures(board, color=None, val=see):
+    return [c for c in captures(board, color, val) if c["see"] >= WIN]
 
 
 def loose(board, color):
@@ -225,7 +245,7 @@ def delta(before, move):
             "exchange": exchange, "hangs": hangs, "after": after}
 
 
-def threats(board, color):
+def threats(board, color, val=see):
     """Two-moves-in-a-row threats for `color` (specs/README.md 'Threat').
 
     A legal non-capturing, non-checking move t such that after t and a null
@@ -239,7 +259,7 @@ def threats(board, color):
     b0 = view(board, color)
     if b0 is None:
         return []
-    base = {c["move"].to_square for c in winning_captures(b0)}
+    base = {c["move"].to_square for c in winning_captures(b0, val=val)}
     base_mate = False                  # a mate already on the board is a check
     for m in b0.legal_moves:           # (S1's job), not a new threat
         b0.push(m)
@@ -253,7 +273,7 @@ def threats(board, color):
         b1.push(t)
         # "simply loses the piece" filter
         if any(c["move"].to_square == t.to_square and c["see"] >= WIN
-               for c in captures(b1)):
+               for c in captures(b1, val=val)):
             continue
         b2 = b1.copy(stack=False)
         b2.push(chess.Move.null())
@@ -266,7 +286,7 @@ def threats(board, color):
                     continue
                 cand = {"first": t, "second": m, "gain": 10000, "mate": True}
             elif b2.is_capture(m) and m.to_square not in base:
-                v = see(b2, m)
+                v = val(b2, m)
                 if v < WIN:
                     continue
                 cand = {"first": t, "second": m, "gain": v, "mate": False}

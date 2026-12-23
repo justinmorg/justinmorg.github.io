@@ -172,7 +172,7 @@ The cleaner move is `e6`, and the bishop takes back on c5. The pawn comes back, 
         S("""<b>Two White set-ups.</b> With the knight on c3 the position stays symmetrical and you do fine: %d%% from %d games. With the pawn on c3 and the bishop on d3, White has a plan, and you score %d%% from %d games, sliding from a %d to a %d winning chance between moves 12 and 25.""" % (
             F["exc_nc3"][1], F["exc_nc3"][0], F["exc_c3"][1], F["exc_c3"][0], F["exc_c3"][2], F["exc_c3"][3]),
           fen=START, play="e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 Qd7 Nd2 e6 Ngf3", marks="c3:y d3:y"),
-        S("""<b>White's plan:</b> the kingside. Bishop on d3, queen to c2, knight to e5, sometimes f4, all aimed at <b>h7</b>. In your c3 games White put a knight on e5 in 41%% and the bishop on d3 in 43%%, twice as often as in the other Exchange games.
+        S("""<b>White's plan:</b> the kingside. Bishop on d3, queen to c2, knight to e5, sometimes f4, all aimed at <b>h7</b>. In your c3 games White put a knight on e5 in 41% and the bishop on d3 in 43%, twice as often as in the other Exchange games.
 
 <b>Your plan:</b> the queenside. Bishop out, castle, rooks to c8 and b8, then `b5` and `b4` to hit the pawn on c3. When it goes, White is left with a weak pawn on c3 or d4 and you have an open file. You already push the b-pawn in half these games. Good.""",
           play="Bd6 Bxd6 Qxd6 O-O O-O Rfe1 Rab8", arrows="b7b5:b b5b4:b b8b4:b d3h7:r f3e5:r", ev=(0.0, 0.7)),
@@ -262,6 +262,14 @@ def which_cards():
             last = g["moves"][ply - 1]
             sub = gsub(None, chess.BLACK, b.fullmove_number, YEAR.get(g["block"], ""))
             moves_txt = number_line(chess.Board(), [x for x in g["sans16"][:min(ply, 12)]])
+            # The plan list is reordered per card. In a fixed order the plan sat on the
+            # same button as the variety just revealed, so step 2 tested nothing.
+            order = [0, 1, 2, 3]
+            prnd = random.Random("plan-%s-%d" % (g["gid"], ply))
+            prnd.shuffle(order)
+            if order.index(k) == k:
+                j = prnd.choice([i for i in range(4) if i != k])
+                order[k], order[j] = order[j], order[k]
             cards.append({"k": "CW-%s-%d" % (g["gid"], ply), "t": "Which Caro is this?", "sub": sub, "flip": True,
                           "links": [game_link(g["gid"], ply, False)],
                           "steps": [
@@ -269,7 +277,7 @@ def which_cards():
                                "ask": "Which Caro are you in?", "options": VARS, "answer": k,
                                "explain": "<b>%s.</b> It started %s." % (VARS[k], '<span class="mv">%s</span>' % moves_txt)},
                               {"type": "choice", "fen": b.fen(), "last": last,
-                               "ask": "So what is your plan?", "options": PLANS, "answer": k,
+                               "ask": "So what is your plan?", "options": [PLANS[i] for i in order], "answer": order.index(k),
                                "explain": WHY[k]},
                           ]})
             n += 1

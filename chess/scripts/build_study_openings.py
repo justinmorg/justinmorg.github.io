@@ -31,7 +31,7 @@ def stat(prefix, me, nxt=None):
     with nxt, restricted to that next move."""
     global _games
     if _games is None:
-        _games = studylib.load()
+        _games = studylib.frozen(studylib.load())
     sans = prefix.split()
     if nxt:
         sans = sans + [nxt]

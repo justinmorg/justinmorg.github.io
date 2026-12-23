@@ -323,6 +323,13 @@ def deck_s4(P, used):
 
 
 # ------------------------------------------------------------------ S5
+def pin_note(b, m, skip=False):
+    """Said only when the count alone would call the capture safe for him."""
+    if skip or scanlib.see(b, m) >= scanlib.WIN or scanlib.see_legal(b, m) < scanlib.WIN:
+        return ""
+    return " It looks defended, but the defender is pinned and cannot take back."
+
+
 def threat_note(v, t, top_gain, top_san):
     b1 = after(v, t["first"])
     b2 = after(b1, chess.Move.null())
@@ -330,7 +337,7 @@ def threat_note(v, t, top_gain, top_san):
     if t["mate"]:
         what = "Then %s is mate." % mv(s2)
     else:
-        what = "Then %s wins %s." % (mv(s2), gain_text(b2, t["second"], t["gain"]))
+        what = "Then %s wins %s." % (mv(s2), gain_text(b2, t["second"], t["gain"])) + pin_note(b2, t["second"])
     kind = "" if t["same_piece"] else " A different piece does the capturing: the first move only cleared the way or removed a guard."
     rank = " That is the biggest one." if t["gain"] >= top_gain else " It works, but the biggest was %s." % top_san
     return what + kind + rank
@@ -340,7 +347,7 @@ def card_s5(r, key, hint=None):
     b = chess.Board(r["fen"])
     me = r["me"]
     v = scanlib.view(b, not me)
-    T = scanlib.threats(b, not me)
+    T = scanlib.threats(b, not me, val=scanlib.see_legal)
     steps_text = "<p>They get two moves in a row. Checks and captures on the first move do not count here; this is about quiet first moves.</p>"
     st = {"type": "move", "fen": v.fen(), "last": r["last"], "text": steps_text,
           "ask": "Find the pair that wins the most. Tap the piece of theirs that moves first, then the square it goes to.",
@@ -393,7 +400,8 @@ def look1_step(r, first):
     b = chess.Board(r["fen"])
     me = r["me"]
     v = scanlib.view(b, not me, force=True)
-    stale = scanlib.winning_captures(v)
+    # In check the view is a turn-flipped copy, where "legal" recaptures mean nothing.
+    stale = scanlib.winning_captures(v, val=scanlib.see if r["check"] else scanlib.see_legal)
     key = sorted({SQ(c["move"].to_square) for c in stale})
     if first:
         lead = "<p>Move %d. %s</p>" % (r["fm"], "They just played %s." % mv(prev_san(r)) if r["last"] else "")
@@ -404,7 +412,7 @@ def look1_step(r, first):
         t = c["move"].to_square
         if t not in best or c["see"] > best[t]["see"]:
             best[t] = c
-    rt = " ".join(cap_text(v, c).replace("takes", "would take") + "." for c in best.values()) if best else "Nothing of yours can be won right now."
+    rt = " ".join(cap_text(v, c).replace("takes", "would take") + "." + pin_note(v, c["move"], r["check"]) for c in best.values()) if best else "Nothing of yours can be won right now."
     return {"type": "tap", "fen": b.fen(), "last": r["last"], "text": lead,
             "ask": "Look 1. Tap anything of yours they can win right now (a piece or more).",
             "none": "Nothing", "key": key, "rarrows": [[c["move"].uci(), "r"] for c in best.values()], "rtext": rt}
@@ -734,7 +742,7 @@ def walk_summary(w):
             else:
                 bits.append("Move %d: %s was the move Look 2 would have stopped (%s)." % (r["fm"], mv(r["san"]), WHY_WORD[why].lower()))
     quiet = len(w) - len(bits)
-    return "<ul class=\"tight\">" + "".join("<li>%s</li>" % x for x in bits) + "</ul><p>On the other %d move%s both looks said nothing. That is normal, and it is the point: the routine is usually a few seconds of nothing, and it only pays on the move where it is not.</p>" % (quiet, "" if quiet == 1 else "s")
+    return "<ul class=\"tight\">" + "".join("<li>%s</li>" % x for x in bits) + "</ul><p>On the other %s both looks said nothing. That is normal, and it is the point: the routine is usually a few seconds of nothing, and it only pays on the move where it is not.</p>" % ("move" if quiet == 1 else "%d moves" % quiet)
 
 
 def deck_walk(by_game, drilled, skip):
@@ -831,8 +839,8 @@ def deck_routine(anat_cards, s5_cards, s5b_cards):
 
 
 def main():
-    games = studylib.load()
-    rows = study_table.load()
+    games = studylib.frozen(studylib.load())
+    rows = studylib.frozen(study_table.load())
     drilled = studylib.drilled_gids()
     by_game = defaultdict(list)
     for r in rows:

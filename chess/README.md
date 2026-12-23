@@ -6395,6 +6395,41 @@ exploratory, small n:
 - Englund objective evals at depth 20 (White's view): 5.Bd2 Qxb2 +2.1,
   main line 8.Nd5 +2.1, 8.Rb3 +2.0. Score over 682 games: 50%.
 
+### Review of all 30 decks (2026-12-22)
+
+Every deck checked; 923 cards, no card added, dropped, or rekeyed, so saved
+progress carries over. No test.
+
+- **Page bugs.** (1) Answering only the gut call on a review card set `n = 1`:
+  the card showed as done and `ok1` was never recorded. A drill card now counts
+  as done only once it has `hist`. (2) New `#/d/<deck>/missed`: redo cards whose
+  last attempt was not clean, linked under each deck.
+- **Hub order.** `PATH` in `build_study.py` -> `path` in `index.json`: five
+  stages with an "enough for now" count per deck, plus a Next up button.
+- **`caro_which`:** the plan options were in the same order as the varieties,
+  so the second answer was always on the same button as the first. Reordered
+  per card, never on the same button.
+- **Pins.** `hanging.see` lets a pinned piece recapture. `scanlib.see_legal`
+  plays the exchange out with legal moves. S2, S4, S5, S5b and S6 compared under
+  both: 3 wrong keys (S5-NUNfb9aU-47, S6-d2WUaJZc-22, S6-KeDXxbzo-41), fixed.
+  Selection still uses `see`. This covers the threat rule against pins only; the
+  60-position hand check of spec S section 6 is still not done.
+- **Engine re-check** of all 189 engine-judged or opening move steps: Stockfish
+  16, 9s MultiPV 8, then 25-45s on 46 flagged. No accepted move clearly wrong
+  (largest gaps 6.5-8.5 points: CB-kAemOaPl-59 g6, RV-UCumsXqa-54 Qb3,
+  OM-QCBBGxwR-60 Rb8+; left in). 66 moves on 26 cards were refused though
+  about equal to the best: `chess/study/also_ok.json`, applied in `write_deck`.
+- **`review_lessons` claim corrected.** It said Look 1 would have caught most of
+  the 20 material / mate losses. In 15 of 20 the punishing reply is an immediate
+  check or capture, but the two looks flag only 5 of the 14 material ones.
+- **`eg_lessons` overview** now points at the later finding that small endgames
+  are level with opponents. Wording fixes in `losses`, `caro_lessons`, `walk`.
+- **Rebuild trap.** Adding the F block to `data/` on 2026-11-24 silently changed
+  what the 2026-11-16 decks select: `--all` replaced most S-ladder cards.
+  Those builders now use `studylib.frozen()`. Add any new block to
+  `LATER_BLOCKS`. Needs python-chess 1.x (`pip install "chess<2"`; 2.0 renamed
+  `node.comment`). `eg_om` and `tr_keep` were re-written from the committed JSON.
+
 ## What this is for
 
 The corpus exists to study **converting winning positions into wins**, which is

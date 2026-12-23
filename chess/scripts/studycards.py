@@ -122,8 +122,40 @@ def game_link(gid, ply, me):
     return ["The real game", "https://lichess.org/%s%s#%d" % (gid, "" if me else "/black", ply)]
 
 
+ALSO_OK = os.path.join(HERE, "..", "study", "also_ok.json")
+
+
+def add_also_ok(deck):
+    """Moves the 2026-12-22 engine re-check rated about equal to the best one but the card
+    turned away as "Not that one". {deck: {"<card key>/<step>": [uci]}}. Opening cards ask for
+    one repertoire move, so there they become `alt` ("Not wrong", no penalty); elsewhere the
+    question is "a good move", so they are accepted. Idempotent."""
+    table = json.load(open(ALSO_OK)).get(deck["id"], {})
+    left = set(table)
+    for c in deck["cards"]:
+        for i, st in enumerate(c["steps"]):
+            key = "%s/%d" % (c["k"], i)
+            if key not in table:
+                continue
+            left.discard(key)
+            b = chess.Board(st["fen"])
+            for u in table[key]:
+                m = chess.Move.from_uci(u)
+                assert m in b.legal_moves and u not in st.get("bad", {}), (key, u)
+                if deck["id"] == "op_drills":
+                    if u not in st["accept"]:
+                        st.setdefault("alt", {})[u] = (
+                            "%s is about as good by the engine's count, but this card is after "
+                            "the move from the lesson. Look for that one." % mv(b.san(m)))
+                elif u not in st["accept"]:
+                    st["accept"][u] = {"san": b.san(m), "fen": after(b, m).fen(),
+                                       "note": "About as good as the best move by the engine's count."}
+    assert not left, ("also_ok.json names cards that are gone", left)
+
+
 def write_deck(deck):
     os.makedirs(OUT, exist_ok=True)
+    add_also_ok(deck)
     keys = [c["k"] for c in deck["cards"]]
     assert len(keys) == len(set(keys)), "duplicate card keys in " + deck["id"]
     for c in deck["cards"]:
